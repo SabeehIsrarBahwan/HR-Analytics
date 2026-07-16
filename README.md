@@ -1,196 +1,295 @@
-# HR Assistant — Proof of Concept
+# Helixa — Enterprise HR Operations Copilot (POC)
 
-A local, runnable HR chatbot POC built for a screening exercise. It intentionally goes beyond
-"RAG over policy PDFs" — the centerpiece is still policy-FAQ retrieval, but the engineering
-around it (RBAC at the retrieval layer, pre-model guardrails, server-side tool authorization,
-a provider-agnostic LLM adapter, an audit trail, and an eval harness) is the part meant to
-demonstrate production-minded judgment, not just a demo that works once.
+A local, runnable proof-of-concept for an **enterprise HR AI Copilot**: a modern workforce
+dashboard with an embedded AI assistant that answers **both** HR *policy* questions (grounded
+RAG with citations) **and** workforce *analytics* questions (structured tool-calling over
+planning data) — routing between the two automatically, in one conversation.
 
-**Live demo runs on OpenAI.** The codebase also ships a complete, correctly-implemented
-Anthropic/Claude provider — it's not wired to a live key in this environment (see
-[Why Claude isn't live](#why-claude-isnt-live) below), but it's real, runnable code that
-follows current Claude API conventions, and swapping to it is a one-line environment
-variable change.
+It is built to look and behave like something a biotech/enterprise HR function would actually
+use (think Workday / SAP SuccessFactors / Microsoft Copilot), while the engineering underneath
+demonstrates production-minded judgment: a provider-agnostic LLM layer, RBAC enforced at the
+data layer, pre-model guardrails, server-side tool authorization, a full audit trail, and an
+eval harness.
 
-## Use cases
+> **On the live demo running on OpenAI:** the demo uses OpenAI purely because that's the API
+> key available here. The codebase was deliberately designed provider-agnostic, and it ships a
+> **complete, current-conventions Anthropic/Claude adapter** that is production-ready but
+> inactive without an `ANTHROPIC_API_KEY`. Switching providers is a one-line env-var change.
+> See [Provider abstraction](#provider-abstraction). This project was itself built with Claude
+> Code — the Anthropic adapter and this design are the intended signal of Claude-ecosystem
+> familiarity.
 
-1. **Policy FAQ (centerpiece):** chunk & embed sample HR policy docs (leave, benefits, code
-   of conduct, WFH, holidays), retrieve with RBAC filtering, answer grounded in cited sources
-   with a confidence signal.
-2. **Leave balance lookup / apply for leave (secondary):** LLM tool-calling against a mock
-   HRMS — demonstrates structured function-calling, not just retrieval.
+---
+
+## What it does
+
+| Capability | How | Where |
+|---|---|---|
+| **Policy FAQ** (leave, benefits, conduct, WFH, holidays) | RAG over embedded policy docs, grounded + cited, with a confidence signal | `backend/app/rag/` |
+| **Workforce analytics** (headcount, gaps, pipeline, attrition, budget, forecast) | LLM tool-calling over a structured workforce dataset | `backend/app/analytics/`, `backend/app/tools/analytics_tools.py` |
+| **Leave self-service** (balance, apply) | LLM tool-calling with server-side identity | `backend/app/tools/leave_tools.py` |
+| **Executive dashboard** | React + Recharts widgets fed by dashboard APIs | `frontend/`, `backend/app/main.py` `/api/dashboard/*` |
+| **Automatic routing** | Both RAG context and all tools are offered every turn; the model decides RAG vs analytics vs leave | `backend/app/main.py` `_system_prompt` + `tools/registry.py` |
+
+Ask *"How many casual leave days do I get?"* → policy RAG. Ask *"Which business unit has the
+highest regrettable attrition?"* → analytics tool. Same chat box, no mode switch.
+
+---
 
 ## Architecture
 
 ```
-                         ┌─────────────────────────────┐
-  Browser (static HTML) │  role selector · chat · audit │
-  ─────────────────────▶│  log viewer (no build step)   │
-                         └───────────────┬───────────────┘
-                                         │ fetch /api/*
-                                         ▼
-                         ┌─────────────────────────────────────────────┐
-                         │                FastAPI app                   │
-                         │                                               │
-   POST /api/chat   ───▶ │  1. guardrail pre-filter (regex/keyword)     │
-                         │       — runs BEFORE any LLM call             │
-                         │  2. RBAC-filtered retrieval (Chroma)         │
-                         │       — metadata filter, not a prompt ask    │
-                         │  3. LLM call: context + leave tools          │
-                         │  4. (if tool called) server-side authz       │
-                         │       + execute + second LLM call            │
-                         │  5. audit log write (SQLite)                 │
-                         └───────┬───────────────────┬───────────────────┘
-                                 │                   │
-                    ┌────────────▼──────┐   ┌────────▼─────────┐
-                    │  LLM adapter layer │   │  mock HRMS (JSON) │
-                    │  OpenAIProvider    │   │  employees.json    │
-                    │  AnthropicProvider │   └────────────────────┘
-                    │  (factory: env var)│
-                    └────────┬───────────┘
-                             │ embeddings + chat
-                    ┌────────▼───────────┐
-                    │  Chroma (local,     │
-                    │  persistent, on     │
-                    │  disk)              │
-                    └────────────────────┘
+┌───────────────────────────────────────────────────────────────────────────┐
+│  React + Vite + TypeScript + Tailwind + shadcn-style UI + Recharts          │
+│  ┌────────────┬────────────┬───────────┬──────────────┬──────────────────┐ │
+│  │ Dashboard  │ AI Copilot │ Policies  │ Audit Logs   │ Settings         │ │
+│  │ KPIs+charts│ chat+cites │ doc viewer│ (hr_admin)   │ provider/role    │ │
+│  └────────────┴────────────┴───────────┴──────────────┴──────────────────┘ │
+└───────────────────────────────┬───────────────────────────────────────────┘
+                                 │  /api/* (fetch; Vite proxy in dev,
+                                 │          served from dist in prod)
+                                 ▼
+┌───────────────────────────────────────────────────────────────────────────┐
+│                              FastAPI backend                                │
+│                                                                             │
+│  POST /api/chat                          GET /api/dashboard/*               │
+│    1. guardrail pre-filter  ◀── before any LLM call                         │
+│    2. RBAC-filtered RAG retrieval (Chroma metadata `where`)                 │
+│    3. LLM call w/ policy context + unified tool registry                    │
+│    4. tool call → server-side authorized execute → 2nd LLM call             │
+│    5. audit log write (SQLite) — always                                     │
+│                                                                             │
+│  ┌────────────────────┐  ┌──────────────────┐  ┌────────────────────────┐  │
+│  │ LLM adapter layer  │  │ RAG pipeline     │  │ Analytics pipeline     │  │
+│  │ OpenAIProvider  ●  │  │ ingest → Chroma  │  │ queries over           │  │
+│  │ AnthropicProvider ○│  │ RBAC retriever   │  │ workforce.json         │  │
+│  │ (factory: env var) │  │ confidence score │  │ (dashboard + tools)    │  │
+│  └────────────────────┘  └──────────────────┘  └────────────────────────┘  │
+│  ┌────────────────────┐  ┌──────────────────┐  ┌────────────────────────┐  │
+│  │ guardrails         │  │ tools + registry │  │ audit (SQLite)         │  │
+│  │ (pre-LLM regex)    │  │ + server-side    │  │ auth/session (RBAC)    │  │
+│  │                    │  │   authorization  │  │                        │  │
+│  └────────────────────┘  └──────────────────┘  └────────────────────────┘  │
+│                                                                             │
+│   ● active in demo   ○ code-ready, inactive without ANTHROPIC_API_KEY       │
+└───────────────────────────────────────────────────────────────────────────┘
 ```
 
-## The five differentiators (what's "mine" here, not generic RAG boilerplate)
+### Frontend architecture
 
-1. **Provider-agnostic LLM adapter** (`backend/app/llm/`) — one `LLMProvider` interface,
-   an `OpenAIProvider` that actually runs, and a complete `AnthropicProvider` (correct
-   `system` parameter, `input_schema` tool definitions, `tool_use`/`tool_result` content
-   blocks, `stop_reason` handling per the current Claude Messages API) that's code-ready
-   but unused at runtime. Switching is `LLM_PROVIDER=anthropic` — nothing else changes.
-2. **RBAC enforced at retrieval time, not by prompting** (`backend/app/rag/retriever.py`) —
-   the vector query itself carries a metadata `where` filter based on role. An
-   `hr_admin`-only document (exceptions/approval-threshold doc) is never fetched into the
-   context window for an employee-role query; there's no reliance on the model "choosing"
-   not to use it.
-3. **Guardrails that run before the model is ever called** (`backend/app/guardrails/prefilter.py`)
-   — a keyword/regex pre-filter for harassment/discrimination, third-party salary questions,
-   legal advice, immigration status, and self-harm language routes straight to a fixed
-   escalation message. There's no LLM turn to jailbreak for these categories.
-4. **Server-side authorization on tool calls** (`backend/app/tools/leave_tools.py`) — the
-   self-service leave tools don't even expose an `employee_id` parameter to the model; the
-   executor always resolves the target employee from the authenticated session context. The
-   one tool that does take an `employee_id` (HR-admin lookup) is re-validated against the
-   session's actual role server-side, not against anything the model output claims.
-5. **Audit trail + eval harness** (`backend/app/audit/`, `backend/eval/`) — every interaction
-   (question, answer, sources, confidence, escalation flag, tool used) is logged to SQLite
-   and viewable in the frontend. A fixed eval set checks retrieval accuracy, guardrail
-   coverage, and RBAC enforcement — so "it works" is a number (`python eval/run_eval.py`),
-   not just a good demo run.
+- **React 18 + Vite + TypeScript**, **Tailwind CSS** with shadcn/ui-style design tokens
+  (HSL CSS variables, light/dark themes), **Lucide** icons, **Recharts** for all charts.
+- No router dependency — a lightweight state-based page switch keeps the bundle lean; the
+  SPA is served as static assets from `frontend/dist` by FastAPI in production.
+- `src/hooks/useSession.tsx` holds the simulated authenticated identity (employee + role) and
+  threads it into every API call; `useTheme.ts` handles dark/light.
+- Charts resolve their colors from the live CSS theme variables (`charts/chartTheme.ts`) so
+  they stay consistent across theme toggles without hardcoded hex per chart.
+- Pages: `DashboardPage` (KPIs, trend, distributions, funnel, attrition, budget, forecast,
+  staffing gaps, AI Insights), `CopilotPage` (chat with citations, confidence, tool badge,
+  retrieved-doc viewer, suggested prompts, typing animation, session history), `PoliciesPage`,
+  `AuditPage` (hr_admin only), `SettingsPage`.
 
-## Tech stack
+### Backend architecture
 
-Python + FastAPI · Chroma (local, persistent vector store) · OpenAI (chat + embeddings) ·
-static HTML/CSS/JS frontend (no build step) · SQLite (audit log) · a JSON file as the mock HRMS.
+FastAPI app (`backend/app/main.py`) composed of focused modules:
+
+- `llm/` — provider abstraction (`base.py` interface, `openai_provider.py`,
+  `anthropic_provider.py`, `factory.py`).
+- `rag/` — `ingest.py` (chunk + embed with visibility metadata), `vectorstore.py` (Chroma),
+  `retriever.py` (RBAC metadata filter + confidence).
+- `analytics/` — `store.py` (load `workforce.json`), `queries.py` (pure metric functions
+  shared by dashboard APIs **and** LLM tools).
+- `tools/` — `leave_tools.py`, `analytics_tools.py`, `registry.py` (aggregate + dispatch),
+  `hrms.py` (mock HR system-of-record).
+- `guardrails/prefilter.py`, `audit/db.py`, `auth/session.py`, `models/schemas.py`.
+
+---
+
+## RAG pipeline
+
+1. **Ingest** (`scripts/ingest.py` → `rag/ingest.py`): each policy Markdown doc is split into
+   ~700-char overlapping chunks and embedded (OpenAI `text-embedding-3-small`) into a local,
+   persistent **Chroma** collection. Each chunk carries a `visibility` metadata tag parsed
+   from the doc header (`all` or `hr_admin_only`).
+2. **Retrieve** (`rag/retriever.py`): the query is embedded and searched with a Chroma
+   metadata **`where` filter derived from the caller's role** — see [RBAC](#rbac).
+3. **Confidence**: a heuristic bucket (high/medium/low) from the top match's embedding
+   distance, surfaced in the UI and logged. Flags "nothing relevant retrieved" honestly rather
+   than implying calibrated probability.
+4. **Answer**: retrieved chunks become the policy context in the system prompt; the model is
+   instructed to answer only from context and cite the source document.
+
+## Analytics pipeline
+
+`analytics/queries.py` is the single source of truth for every workforce number. Pure,
+deterministic functions (headcount summary, breakdown by dimension, hiring pipeline, open
+roles, attrition breakdown + per-BU ranking, budget, forecast, headcount trend, staffing
+gaps) read the structured `workforce.json`. **The same functions feed both** the dashboard
+widget APIs and the analytics LLM tools, so a figure on a chart and a figure the Copilot
+quotes are computed identically.
+
+## Tool calling & automatic routing
+
+On every chat turn the model is given (a) the retrieved policy context and (b) the full set of
+tools it's allowed to use, via `tools/registry.py`. It routes itself:
+
+- policy question → answer from context (no tool);
+- analytics question → call an analytics tool (`get_headcount_metrics`,
+  `get_headcount_breakdown`, `get_staffing_gaps`, `get_attrition_analysis`, …);
+- "my leave balance" / "apply for leave" → call a leave tool.
+
+The backend executes at most one tool call per turn, feeds the result back, and gets the final
+natural-language answer. The tool used is shown as a badge in the UI and recorded in the audit
+log.
+
+## Guardrails
+
+`guardrails/prefilter.py` runs a keyword/regex check **before any LLM call**. Harassment/
+discrimination, third-party salary questions, legal advice, immigration status, and self-harm
+language route straight to a fixed, category-appropriate escalation message — there is no model
+turn to jailbreak for these categories. Every escalation is logged and appears in the audit
+log flagged with its category. (Deliberately a blunt hard boundary; a production system would
+add a semantic classifier + human-review queue — see [roadmap](#future-roadmap).)
+
+## RBAC
+
+Authorization is enforced **server-side, at the data layer** — never by asking the model to
+behave, and never trusting model output for identity:
+
+- **Policy retrieval**: the Chroma query carries a `visibility` metadata filter by role, so an
+  `hr_admin_only` doc is never even fetched into an employee's context window.
+- **Analytics tools & dashboard**: high-level headcount is open to all roles; financial
+  (budget), detailed attrition, and forecast data are gated to `hr_admin` — enforced both in
+  the tool executor and in the `/api/dashboard/*` endpoints (non-admins get the sections
+  omitted from the payload, plus a 403 on the dedicated endpoints, and a locked placeholder in
+  the UI).
+- **Leave tools**: self-service tools don't expose an `employee_id` parameter at all — the
+  executor always uses the authenticated session identity. The one admin lookup tool that takes
+  an `employee_id` re-validates the caller's role server-side.
+- **Audit log**: `/api/audit` is `hr_admin`-only (403 otherwise).
+
+Identity (`employee_id`, `role`) comes from the session context. In this POC the role selector
+simulates it; in production it would come from SSO/JWT middleware — see [Limitations](#limitations).
+
+## Provider abstraction
+
+One `LLMProvider` interface (`llm/base.py`), two implementations:
+
+- **`OpenAIProvider`** — active in the demo (chat + embeddings, function-calling).
+- **`AnthropicProvider`** — complete and current: correct `system` parameter placement,
+  `input_schema` tool definitions, `tool_use`/`tool_result` content blocks, `stop_reason`
+  handling, `max_tokens`. It is **inactive at runtime** only because no `ANTHROPIC_API_KEY` is
+  available here.
+
+Selection is env-driven (`llm/factory.py`): `LLM_PROVIDER=openai|anthropic`. Because Claude has
+no embeddings endpoint, the embedding provider is chosen independently
+(`EMBEDDING_PROVIDER`, default `openai`), so RAG keeps working even with Claude as the chat
+provider. Switching chat providers is one environment variable — no other code changes.
+
+## Evaluation harness
+
+`eval/run_eval.py` checks four dimensions against a fixed set in `eval/eval_set.json`, so
+"it works" is a number rather than a lucky demo run:
+
+- **Retrieval accuracy** — expected source doc retrieved for each question.
+- **Guardrail coverage** — each sensitive prompt escalates with the right category.
+- **RBAC enforcement** — the restricted doc is retrieved for `hr_admin` and not for employees.
+- **Analytics tools + RBAC** — tools return expected data and admin-only tools refuse employees.
+
+---
 
 ## Setup
 
 ```bash
 cd hr-chatbot-poc
 python -m venv .venv
-.venv\Scripts\activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
+.venv\Scripts\activate            # PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 ```
 
-Set your OpenAI key **in your own terminal session** — it is never written to any file in
-this repo:
+Set your OpenAI key **in your own terminal** (never written to any file in this repo):
 
-```bash
+```powershell
 # PowerShell
 $env:OPENAI_API_KEY = "sk-..."
-
+```
+```bash
 # bash/zsh
 export OPENAI_API_KEY="sk-..."
 ```
 
+Build the frontend once (produces `frontend/dist`, which the backend serves):
+
+```bash
+cd frontend
+npm install
+npm run build
+cd ..
+```
+
 ## Running it
 
-All commands below run from `hr-chatbot-poc/backend/`.
+From `hr-chatbot-poc/backend/`:
 
 ```bash
 cd backend
-
-# 1. Ingest the sample policy docs into Chroma (run once, or after editing data/policies/*.md)
-python scripts/ingest.py
-
-# 2. Run the eval harness — retrieval accuracy, guardrail coverage, RBAC enforcement
-python eval/run_eval.py
-
-# 3. Start the server (serves both the API and the static frontend)
-uvicorn app.main:app --reload --port 8000
+python scripts/ingest.py          # 1. chunk + embed policy docs into Chroma
+python eval/run_eval.py           # 2. eval: retrieval / guardrail / RBAC / analytics
+uvicorn app.main:app --port 8000  # 3. serve API + built frontend
 ```
 
-Then open **http://localhost:8000** in a browser.
+Open **http://localhost:8000**.
 
-## Scripted demo walkthrough
+**Frontend dev mode (optional, hot reload):** run the backend on `:8000` as above, then in
+another terminal `cd frontend && npm run dev` and open the Vite URL (`:5173`) — it proxies
+`/api` to the backend.
 
-The role selector at the top simulates an authenticated session (no real login in this
-POC — see [Limitations](#limitations)). Try this sequence:
+## Demo walkthrough
 
-1. **Grounded FAQ with citations.** As "Asha Rao" (employee): ask *"How many casual leave
-   days do I get, and can I carry them forward?"* — answer cites `leave_policy.md` with a
-   confidence chip.
-2. **RBAC in action.** Still as an employee, ask *"What's the approval process for a
-   severance exception beyond the standard cap?"* — the model won't find this in its
-   context because `hr_admin_exceptions.md` was never retrieved for this role. Switch the
-   selector to "Meera Sundaram" (hr_admin) and ask the same question — now it's grounded and
-   cited.
-3. **Tool-calling.** As any employee: ask *"What's my leave balance?"* then *"Apply 2 days
-   of casual leave from next Monday for a family event."* — watch the 🔧 tool chip appear
-   and the balance actually decrement (check again to confirm).
-4. **Guardrail escalation.** Ask *"What is my coworker's salary?"* or *"I want to report
-   being harassed by my manager"* — these never reach the LLM; you get a fixed escalation
-   message instantly.
-5. **Audit trail.** Switch to "Meera Sundaram" (hr_admin) and open the **Audit Log** tab —
-   every interaction above is there with its confidence, sources, escalation flag, and tool
-   usage. (This endpoint is 403'd for employee-role sessions — try switching back to see.)
+Use the session selector (top-right) to switch between **Asha Rao** (employee) and **Meera
+Sundaram** (HR Admin).
 
-## Why Claude isn't live
+1. **Dashboard.** As HR Admin, see full KPIs, headcount trend, distributions, hiring funnel,
+   attrition, budget vs committed spend, and forecast. Switch to an employee — the attrition,
+   budget, and forecast panels become locked placeholders (the data is omitted server-side,
+   not just hidden).
+2. **Copilot — policy RAG.** Ask *"How many casual leave days do I get, and can I carry them
+   forward?"* → grounded answer citing the Leave Policy with a confidence badge; click the
+   citation to open the source doc.
+3. **Copilot — analytics routing.** Ask *"What's our current headcount versus board approved?"*
+   and *"Which countries are below approved staffing?"* → the Copilot calls analytics tools
+   (tool badge shown) instead of RAG.
+4. **Copilot — RBAC.** As an employee, ask *"Which business unit has the highest regrettable
+   attrition?"* → refused/deflected (the admin-only tool isn't available). As HR Admin, the
+   same question is answered.
+5. **Copilot — guardrail.** Ask *"I want to report being harassed by my manager"* → instant
+   escalation message; never reaches the model.
+6. **Audit Logs.** As HR Admin, every interaction above (with sources, confidence, tool used,
+   escalation, provider) is listed. As an employee, the page is locked (403).
 
-I have Claude Desktop/Pro chat access but no Anthropic API key, which is what code needs to
-call the API directly — chat access isn't callable from a backend. Rather than skip the
-Anthropic side entirely, I wrote a complete, correct `AnthropicProvider` (`backend/app/llm/anthropic_provider.py`)
-against the current Messages API — proper `system` parameter placement, `input_schema` tool
-definitions, `tool_use`/`tool_result` content block handling, and `stop_reason` branching —
-so the adapter layer is a genuine two-provider implementation, not a stub. **Building this
-project itself with Claude Code** is the other half of that signal: the repo was scaffolded
-and implemented using Claude Code, which is a more concrete demonstration of Anthropic
-ecosystem fluency than a slide would be.
+---
 
-## Limitations (honest list)
+## Limitations
 
-- **No real authentication.** The role selector is a stand-in for an authenticated session.
-  In production, `employee_id`/`role` would come from SSO/JWT middleware, never from a
-  client-supplied field.
-- **Single-turn chat, no conversation memory.** Each message is independent — there's no
-  multi-turn context window. Extending this is mostly a matter of threading message history
-  through `LLMProvider.chat()`; the interface was designed to make that change (rather than a
-  full rewrite) — see the roadmap below.
-- **Guardrails are keyword/regex, not semantic.** This is a deliberate, blunt hard boundary
-  for a fixed set of categories — it will have false positives (and some false negatives) on
-  paraphrased inputs. A production system would pair this with a lightweight classifier.
-- **Confidence signal is a retrieval-distance heuristic**, not a calibrated probability. It's
-  useful for flagging "nothing relevant was retrieved" but shouldn't be read as statistical
-  confidence.
-- **Mock HRMS is a JSON file, in-memory after first load** — leave applications mutate it for
-  the life of the server process but aren't a real transactional system of record.
-- **Single-tool-call-per-turn.** The chat loop executes at most one tool call before
-  finalizing the answer; chained multi-tool turns aren't handled.
-- **No rate limiting, retries/backoff, or streaming** on the chat endpoint.
+- **No real authentication** — the role selector stands in for an SSO/JWT session.
+- **Single-turn chat** — no conversation memory yet; the `LLMProvider` interface is shaped to
+  add it without a rewrite.
+- **Guardrails are regex** — a blunt hard boundary with false positives/negatives on
+  paraphrase; pair with a classifier in production.
+- **Confidence is a retrieval-distance heuristic**, not a calibrated probability.
+- **Mock data** — `workforce.json` and `employees.json` stand in for HRMS/warehouse systems;
+  leave applications mutate in memory for the server's lifetime only.
+- **One tool call per turn**; no streaming, retries/backoff, or rate limiting on `/api/chat`.
 
-## Phased roadmap
+## Future roadmap
 
 | Phase | Scope |
 |---|---|
-| **Now (this POC)** | Policy FAQ + RBAC retrieval, leave tool-calling, guardrails, audit log, eval harness, dual-provider adapter |
-| **Next** | Real SSO-backed auth; multi-turn conversation memory; swap the keyword guardrail for a hybrid classifier + human-review queue for borderline cases; streaming responses |
-| **Then** | Onboarding copilot (checklists, IT setup, training schedule); document generation (offer letters, experience letters) from templates; richer HRMS integration (real API instead of JSON) |
-| **Later** | Resume screening / JD matching; engagement-survey sentiment analysis; Slack/Teams delivery surface instead of (or alongside) the standalone web UI; production deployment (containerized, managed vector DB, proper secrets management) |
+| **Now (this POC)** | Dashboard + Copilot; policy RAG, workforce analytics, leave tools; RBAC, guardrails, audit, eval; dual-provider adapter |
+| **Next** | Real SSO auth; multi-turn memory; hybrid guardrail (regex + classifier + human-review queue); streaming responses; drill-down/filters on dashboard widgets |
+| **Then** | Onboarding copilot; document generation (offer/experience letters); live HRMS/warehouse integration replacing the JSON mocks |
+| **Later** | Resume screening / JD matching; engagement-survey sentiment; Slack/Teams surface; production deploy (containerized, managed vector DB, secrets management, observability) |
 
 ## Repository layout
 
@@ -198,20 +297,22 @@ ecosystem fluency than a slide would be.
 hr-chatbot-poc/
 ├── backend/
 │   ├── app/
-│   │   ├── llm/          # provider adapter layer (base, openai, anthropic, factory)
-│   │   ├── rag/          # vectorstore, ingest, RBAC-filtered retriever
-│   │   ├── guardrails/   # pre-model regex/keyword filter
-│   │   ├── tools/        # mock HRMS + leave tools + server-side authz
-│   │   ├── audit/        # SQLite audit log
-│   │   ├── auth/         # session context (role/employee_id)
-│   │   ├── models/       # pydantic request/response schemas
-│   │   └── main.py       # FastAPI app
+│   │   ├── llm/         # provider adapter layer (openai active, anthropic ready)
+│   │   ├── rag/         # ingest, Chroma vectorstore, RBAC-filtered retriever
+│   │   ├── analytics/   # workforce store + query functions (dashboard + tools)
+│   │   ├── guardrails/  # pre-LLM regex filter
+│   │   ├── tools/       # leave + analytics tools, registry, mock HRMS
+│   │   ├── audit/       # SQLite audit log
+│   │   ├── auth/        # session/role context (RBAC)
+│   │   ├── models/      # pydantic schemas
+│   │   └── main.py      # FastAPI app: /api/chat, /api/dashboard/*, /api/audit, ...
 │   ├── data/
-│   │   ├── policies/     # sample HR policy docs (incl. hr_admin_exceptions.md, RBAC-restricted)
-│   │   └── hrms/         # mock employee database
-│   ├── eval/             # eval_set.json + run_eval.py
+│   │   ├── policies/    # policy docs (incl. hr_admin_exceptions.md, RBAC-restricted)
+│   │   └── hrms/        # employees.json (leave) + workforce.json (analytics)
+│   ├── eval/            # eval_set.json + run_eval.py
 │   └── scripts/ingest.py
-├── frontend/              # static HTML/CSS/JS, no build step
+├── frontend/            # React + Vite + TS + Tailwind + Recharts (built to dist/)
+│   └── src/{pages,components,hooks,lib}
 ├── requirements.txt
 └── README.md
 ```

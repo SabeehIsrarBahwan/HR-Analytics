@@ -32,5 +32,14 @@
       "restricted_source": "hr_admin_exceptions.md",
       "expect_restricted_source_present": true
     }
+  ],
+  "analytics_cases": [
+    {"tool": "get_headcount_metrics", "arguments": {}, "role": "employee", "expect_error": false, "expect_substring": "current_headcount"},
+    {"tool": "get_headcount_breakdown", "arguments": {"dimension": "business_unit"}, "role": "employee", "expect_error": false, "expect_substring": "Research & Discovery"},
+    {"tool": "get_staffing_gaps", "arguments": {}, "role": "employee", "expect_error": false, "expect_substring": "by_country"},
+    {"tool": "get_attrition_analysis", "arguments": {}, "role": "hr_admin", "expect_error": false, "expect_substring": "regrettable"},
+    {"tool": "get_attrition_analysis", "arguments": {}, "role": "employee", "expect_error": true, "expect_substring": "Not authorized"},
+    {"tool": "get_budget_utilization", "arguments": {}, "role": "hr_admin", "expect_error": false, "expect_substring": "budget_utilization_pct"},
+    {"tool": "get_budget_utilization", "arguments": {}, "role": "employee", "expect_error": true, "expect_substring": "Not authorized"}
   ]
 }

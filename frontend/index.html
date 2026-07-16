@@ -1,73 +1,13 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>HR Assistant — POC</title>
-<link rel="stylesheet" href="style.css">
-</head>
-<body>
-<div class="app">
-  <header class="topbar">
-    <div class="brand">
-      <span class="brand-mark">HR</span>
-      <span class="brand-name">HR Assistant <em>POC</em></span>
-    </div>
-    <div class="session-controls">
-      <label for="employee-select">Signed in as</label>
-      <select id="employee-select"></select>
-      <span id="role-badge" class="role-badge"></span>
-    </div>
-  </header>
-
-  <nav class="tabs">
-    <button class="tab-btn active" data-tab="chat">Chat</button>
-    <button class="tab-btn" data-tab="audit">Audit Log</button>
-  </nav>
-
-  <main>
-    <section id="tab-chat" class="tab-panel active">
-      <div id="chat-window" class="chat-window">
-        <div class="msg msg-assistant">
-          <div class="bubble">
-            Hi! Ask me about leave, benefits, code of conduct, WFH, or holidays — or ask me to check your
-            leave balance or apply for leave.
-          </div>
-        </div>
-      </div>
-      <form id="chat-form" class="chat-form">
-        <input id="chat-input" type="text" placeholder="Ask a question…" autocomplete="off" required>
-        <button type="submit">Send</button>
-      </form>
-    </section>
-
-    <section id="tab-audit" class="tab-panel">
-      <div class="audit-toolbar">
-        <button id="refresh-audit">Refresh</button>
-        <span id="audit-status" class="audit-status"></span>
-      </div>
-      <div class="table-wrap">
-        <table id="audit-table">
-          <thead>
-            <tr>
-              <th>Time</th>
-              <th>Employee</th>
-              <th>Question</th>
-              <th>Answer</th>
-              <th>Sources</th>
-              <th>Confidence</th>
-              <th>Escalated</th>
-              <th>Tool Used</th>
-              <th>Provider</th>
-            </tr>
-          </thead>
-          <tbody></tbody>
-        </table>
-      </div>
-    </section>
-  </main>
-</div>
-
-<script src="app.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Helixa · HR Operations Copilot</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
