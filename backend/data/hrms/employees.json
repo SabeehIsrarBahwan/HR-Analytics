@@ -1,0 +1,76 @@
+{
+  "employees": [
+    {
+      "employee_id": "E1001",
+      "name": "Asha Rao",
+      "role": "employee",
+      "department": "Engineering",
+      "manager_id": "E2001",
+      "leave_balance": {
+        "casual": 7,
+        "sick": 6,
+        "earned": 12
+      },
+      "leave_history": [
+        {"id": "L-9001", "type": "casual", "start_date": "2026-05-04", "end_date": "2026-05-05", "status": "approved"},
+        {"id": "L-9002", "type": "sick", "start_date": "2026-06-10", "end_date": "2026-06-10", "status": "approved"}
+      ]
+    },
+    {
+      "employee_id": "E1002",
+      "name": "Karan Mehta",
+      "role": "employee",
+      "department": "Sales",
+      "manager_id": "E2001",
+      "leave_balance": {
+        "casual": 3,
+        "sick": 9,
+        "earned": 5
+      },
+      "leave_history": [
+        {"id": "L-9010", "type": "casual", "start_date": "2026-04-14", "end_date": "2026-04-16", "status": "approved"}
+      ]
+    },
+    {
+      "employee_id": "E1003",
+      "name": "Priya Nair",
+      "role": "employee",
+      "department": "Design",
+      "manager_id": "E2002",
+      "leave_balance": {
+        "casual": 12,
+        "sick": 10,
+        "earned": 15
+      },
+      "leave_history": []
+    },
+    {
+      "employee_id": "E2001",
+      "name": "Deepak Iyer",
+      "role": "employee",
+      "department": "Engineering",
+      "manager_id": "E3001",
+      "leave_balance": {
+        "casual": 5,
+        "sick": 4,
+        "earned": 20
+      },
+      "leave_history": [
+        {"id": "L-8990", "type": "earned", "start_date": "2026-03-02", "end_date": "2026-03-06", "status": "approved"}
+      ]
+    },
+    {
+      "employee_id": "H5001",
+      "name": "Meera Sundaram",
+      "role": "hr_admin",
+      "department": "Human Resources",
+      "manager_id": null,
+      "leave_balance": {
+        "casual": 8,
+        "sick": 10,
+        "earned": 15
+      },
+      "leave_history": []
+    }
+  ]
+}
