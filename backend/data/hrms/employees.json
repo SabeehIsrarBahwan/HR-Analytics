@@ -71,6 +71,34 @@
         "earned": 15
       },
       "leave_history": []
+    },
+    {
+      "employee_id": "X9001",
+      "name": "Nadia Fischer",
+      "role": "executive",
+      "department": "Office of the CEO",
+      "manager_id": null,
+      "leave_balance": {},
+      "leave_history": []
+    },
+    {
+      "employee_id": "H5002",
+      "name": "Ravi Menon",
+      "role": "hr",
+      "department": "People Analytics",
+      "manager_id": null,
+      "leave_balance": {},
+      "leave_history": []
+    },
+    {
+      "employee_id": "M4001",
+      "name": "Daniel Okoye",
+      "role": "manager",
+      "department": "Clinical Development",
+      "business_unit": "Clinical Development",
+      "manager_id": null,
+      "leave_balance": {},
+      "leave_history": []
     }
   ]
 }

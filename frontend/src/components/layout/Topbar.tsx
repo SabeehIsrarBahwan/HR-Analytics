@@ -5,12 +5,24 @@ import { useSession } from "@/hooks/useSession";
 import { useTheme } from "@/hooks/useTheme";
 
 const PAGE_TITLES: Record<string, string> = {
-  dashboard: "Workforce Dashboard",
-  copilot: "AI Copilot",
+  dashboard: "Workforce Intelligence",
+  copilot: "AI Assistant",
   policies: "HR Policies",
-  audit: "Audit Logs",
+  audit: "Governance & Audit",
+  future: "Future Capabilities",
+  architecture: "Production Architecture",
   settings: "Settings",
 };
+
+const ROLE_LABELS: Record<string, string> = {
+  executive: "Executive",
+  hr: "HR",
+  manager: "Manager",
+  hr_admin: "HR Admin",
+  employee: "Employee",
+};
+
+const PRIVILEGED = new Set(["executive", "hr", "hr_admin", "manager"]);
 
 export function Topbar({ page }: { page: string }) {
   const { employees, current, setCurrentId, provider } = useSession();
@@ -29,7 +41,7 @@ export function Topbar({ page }: { page: string }) {
         </Badge>
 
         <div className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-1.5">
-          {current?.role === "hr_admin" ? (
+          {current && PRIVILEGED.has(current.role) ? (
             <ShieldCheck className="h-4 w-4 text-primary" />
           ) : (
             <User className="h-4 w-4 text-muted-foreground" />
@@ -41,7 +53,7 @@ export function Topbar({ page }: { page: string }) {
           >
             {employees.map((e) => (
               <option key={e.employee_id} value={e.employee_id}>
-                {e.name} · {e.role === "hr_admin" ? "HR Admin" : "Employee"}
+                {e.name} · {ROLE_LABELS[e.role] ?? e.role}
               </option>
             ))}
           </select>

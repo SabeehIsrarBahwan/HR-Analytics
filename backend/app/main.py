@@ -21,6 +21,7 @@ from .guardrails import prefilter
 from .llm.factory import get_chat_provider
 from .models.schemas import ChatRequest, ChatResponse
 from .analytics import queries as analytics_queries
+from .auth import governance
 from .rag import retriever
 from .tools import hrms
 from .tools import registry as tool_registry
@@ -179,91 +180,216 @@ def list_employees():
     ]
 
 
-# --- Dashboard widget APIs -------------------------------------------------
-# These power the executive dashboard. High-level headcount metrics are open to
-# any authenticated role; financial (budget) and detailed attrition/forecast
-# data are gated to hr_admin — the same RBAC boundary the analytics LLM tools
-# enforce, applied here at the HTTP layer.
+# --- Workforce Intelligence dashboard APIs ---------------------------------
+# Analytics-first platform surface. Governance (which sensitive sections are
+# returned, and the data scope a role is restricted to) is decided server-side
+# in app/auth/governance.py — the UI only reflects the config the server hands
+# back. A manager cannot reach another business unit's data by editing the
+# client, and non-privileged roles never receive sensitive sections at all.
 
-_HR_ADMIN_DASHBOARD_SECTIONS = {"budget", "attrition", "forecast"}
 
-
-def _dashboard_session(employee_id: str, role: str) -> SessionContext:
+def _session(employee_id: str, role: str) -> SessionContext:
     try:
-        return SessionContext(employee_id=employee_id, role=role)
+        return SessionContext.create(employee_id, role)
     except InvalidSessionError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
 
-def _require_admin_for(section: str, session: SessionContext):
-    if section in _HR_ADMIN_DASHBOARD_SECTIONS and not session.is_hr_admin:
-        raise HTTPException(
-            status_code=403, detail=f"'{section}' dashboard data requires the hr_admin role."
-        )
+def _scoped_and_filtered(session, perms, country, business_unit, team):
+    """Apply the role's data scope first (server-authoritative), then the user's
+    drill/cross-filter selection *within* that scope. A scoped role's
+    business_unit is forced to its own — a mismatching request is ignored."""
+    all_rows = analytics_queries.teams()
+    if perms.scope_business_unit:
+        scope_rows = analytics_queries.filter_teams(all_rows, business_unit=perms.scope_business_unit)
+        business_unit = perms.scope_business_unit  # server wins over request
+    else:
+        scope_rows = all_rows
+    filtered = analytics_queries.filter_teams(
+        scope_rows, country=country, business_unit=business_unit, team=team
+    )
+    applied = {k: v for k, v in {"country": country, "business_unit": business_unit, "team": team}.items() if v}
+    org_hc = analytics_queries.aggregate(all_rows)["headcount"] or 1
+    share = analytics_queries.aggregate(filtered)["headcount"] / org_hc
+    return scope_rows, filtered, applied, share
+
+
+def _filter_options(scope_rows: list[dict]) -> dict:
+    return {
+        "country": sorted({r["country"] for r in scope_rows}),
+        "business_unit": sorted({r["business_unit"] for r in scope_rows}),
+        "team": sorted({r["team"] for r in scope_rows}),
+    }
+
+
+def _perms_dict(perms) -> dict:
+    return {
+        "financials": perms.can_view_financials,
+        "attrition": perms.can_view_attrition,
+        "forecast": perms.can_view_forecast,
+        "pipeline": perms.can_view_pipeline,
+        "health": perms.can_view_health,
+        "recommendations": perms.can_view_recommendations,
+        "report_audit": perms.can_view_report_audit,
+    }
+
+
+@app.get("/api/dashboard/config")
+def dashboard_config(employee_id: str, role: str):
+    """Role-specific dashboard configuration: persona, which sections this role
+    may see, its data scope, drill-down dimensions, and the filter options
+    available within scope. The frontend renders from this — it does not decide
+    access itself."""
+    session = _session(employee_id, role)
+    perms = governance.for_session(session)
+    scope_rows, *_ = _scoped_and_filtered(session, perms, None, None, None)
+    return {
+        "persona": perms.persona,
+        "role": session.role,
+        "scope_business_unit": perms.scope_business_unit,
+        "permissions": _perms_dict(perms),
+        "drilldown_dims": perms.drilldown_dims,
+        "filter_options": _filter_options(scope_rows),
+        "current_period": analytics_queries.load().get("current_period"),
+        "previous_period": analytics_queries.load().get("previous_period"),
+    }
 
 
 @app.get("/api/dashboard/summary")
-def dashboard_summary(employee_id: str, role: str):
-    """Everything the dashboard needs in one round-trip, filtered by role.
-    hr_admin-only sections are omitted (not just hidden client-side) for
-    non-admin sessions."""
-    session = _dashboard_session(employee_id, role)
-    data = {
-        "kpis": analytics_queries.kpis(),
-        "headcount_summary": analytics_queries.headcount_summary(),
-        "headcount_trend": analytics_queries.headcount_trend(),
-        "headcount_by_country": analytics_queries.headcount_by("country"),
-        "headcount_by_grade": analytics_queries.headcount_by("grade"),
-        "headcount_by_business_unit": analytics_queries.headcount_by("business_unit"),
-        "headcount_by_category": analytics_queries.headcount_by("category"),
-        "hiring_pipeline": analytics_queries.hiring_pipeline(),
-        "open_roles": analytics_queries.open_roles(),
-        "staffing_gaps": analytics_queries.staffing_gaps(),
+def dashboard_summary(
+    employee_id: str,
+    role: str,
+    country: str | None = None,
+    business_unit: str | None = None,
+    team: str | None = None,
+):
+    """Everything the dashboard needs in one round-trip. Cross-filter/drill
+    selection is applied within the role's governed scope; sensitive sections
+    (financials, attrition, forecast) are omitted unless the role is permitted.
+    Every access is written to the report-access audit."""
+    session = _session(employee_id, role)
+    perms = governance.for_session(session)
+    scope_rows, filtered, applied, share = _scoped_and_filtered(
+        session, perms, country, business_unit, team
+    )
+
+    # KPI cards: drop sensitive metric values the role may not see, so nothing
+    # sensitive is even present in the payload (not merely hidden client-side).
+    kpis = analytics_queries.kpis_with_variance(filtered)
+    if not perms.can_view_attrition:
+        kpis.pop("annualized_attrition_pct", None)
+    if not perms.can_view_financials:
+        kpis.pop("budget_utilization_pct", None)
+
+    data: dict = {
+        "persona": perms.persona,
+        "applied_filters": applied,
+        "kpis": kpis,
+        "headcount_trend": [
+            {"month": p["month"], "headcount": round(p["headcount"] * share)}
+            for p in analytics_queries.headcount_trend()
+        ],
+        "by_country": analytics_queries.breakdown(filtered, "country"),
+        "by_business_unit": analytics_queries.breakdown(filtered, "business_unit"),
+        "by_team": analytics_queries.breakdown(filtered, "team"),
+        "by_grade": analytics_queries.grade_distribution(analytics_queries.aggregate(filtered)["headcount"]),
+        "by_category": analytics_queries.category_split(analytics_queries.aggregate(filtered)["headcount"]),
+        "staffing_gaps": analytics_queries.staffing_gaps(filtered),
+        "period_snapshots": analytics_queries.period_snapshots(),
+        "permissions": _perms_dict(perms),
     }
-    if session.is_hr_admin:
+
+    if perms.can_view_pipeline:
+        data["hiring_pipeline"] = analytics_queries.hiring_pipeline(scale_share=share)
+    if perms.can_view_health:
+        data["workforce_health"] = analytics_queries.workforce_health(filtered)
+    if perms.can_view_recommendations:
+        data["recommendations"] = analytics_queries.recommendations(filtered)
+    if perms.can_view_attrition:
+        data["attrition"] = {
+            "summary": analytics_queries.aggregate(filtered),
+            "by_business_unit": analytics_queries.breakdown(filtered, "business_unit"),
+        }
+    if perms.can_view_financials:
         data["budget"] = analytics_queries.budget_summary()
-        data["attrition"] = analytics_queries.attrition_breakdown()
+    if perms.can_view_forecast:
         data["hiring_forecast"] = analytics_queries.hiring_forecast()
-    data["is_hr_admin"] = session.is_hr_admin
+
+    sensitive = perms.can_view_financials or perms.can_view_attrition or perms.can_view_forecast
+    audit_db.log_report_access(
+        audit_db.ReportAccessEntry(
+            employee_id=session.employee_id,
+            role=session.role,
+            report="dashboard.summary",
+            scope=perms.scope_business_unit,
+            filters=applied,
+            sensitive=sensitive,
+        )
+    )
     return data
 
 
-@app.get("/api/dashboard/kpis")
-def dashboard_kpis(employee_id: str, role: str):
-    _dashboard_session(employee_id, role)
-    return analytics_queries.kpis()
+@app.get("/api/metric/explain")
+def metric_explain(
+    employee_id: str,
+    role: str,
+    metric: str,
+    country: str | None = None,
+    business_unit: str | None = None,
+    team: str | None = None,
+):
+    """'Explain this metric' side-panel: definition, formula, inputs,
+    contributing factors, and period comparison — computed on the same scoped &
+    filtered data the charts show. Sensitive metrics require the same
+    permissions as their dashboard sections."""
+    session = _session(employee_id, role)
+    perms = governance.for_session(session)
+    _scope, filtered, applied, _share = _scoped_and_filtered(
+        session, perms, country, business_unit, team
+    )
 
-
-@app.get("/api/dashboard/attrition")
-def dashboard_attrition(employee_id: str, role: str):
-    session = _dashboard_session(employee_id, role)
-    _require_admin_for("attrition", session)
-    return {
-        "summary": analytics_queries.attrition_breakdown(),
-        "by_business_unit": analytics_queries.attrition_by_business_unit(),
+    gated = {
+        "budget_utilization_pct": perms.can_view_financials,
+        "annualized_attrition_pct": perms.can_view_attrition,
     }
+    if metric in gated and not gated[metric]:
+        raise HTTPException(status_code=403, detail=f"Metric '{metric}' is not permitted for this role.")
+
+    try:
+        payload = analytics_queries.explain_metric(metric, filtered)
+    except ValueError as e:
+        raise HTTPException(status_code=400, detail=str(e))
+
+    audit_db.log_report_access(
+        audit_db.ReportAccessEntry(
+            employee_id=session.employee_id,
+            role=session.role,
+            report=f"metric.explain:{metric}",
+            scope=perms.scope_business_unit,
+            filters=applied,
+            sensitive=metric in gated,
+        )
+    )
+    return payload
 
 
-@app.get("/api/dashboard/budget")
-def dashboard_budget(employee_id: str, role: str):
-    session = _dashboard_session(employee_id, role)
-    _require_admin_for("budget", session)
-    return analytics_queries.budget_summary()
-
-
-@app.get("/api/dashboard/forecast")
-def dashboard_forecast(employee_id: str, role: str):
-    session = _dashboard_session(employee_id, role)
-    _require_admin_for("forecast", session)
-    return analytics_queries.hiring_forecast()
+@app.get("/api/report-access")
+def report_access_log(employee_id: str, role: str, limit: int = 200):
+    """Governance view: who accessed which reports, at what scope and filters.
+    Restricted to roles with report-audit permission (executive/hr/hr_admin)."""
+    session = _session(employee_id, role)
+    perms = governance.for_session(session)
+    if not perms.can_view_report_audit:
+        raise HTTPException(status_code=403, detail="Report-access audit requires an executive or HR role.")
+    return audit_db.list_report_access(limit=limit)
 
 
 @app.get("/api/policies")
 def list_policies(employee_id: str, role: str):
     """List the policy documents visible to this role (drives the Policies
-    page). Restricted docs are omitted for non-admins — the same visibility
-    rule the RAG retriever applies."""
-    session = _dashboard_session(employee_id, role)
+    page). Restricted docs are omitted for non-privileged roles — the same
+    visibility rule the RAG retriever applies."""
+    session = _session(employee_id, role)
     import glob
 
     policies_dir = os.path.join(os.path.dirname(__file__), "..", "data", "policies")
@@ -276,7 +402,7 @@ def list_policies(employee_id: str, role: str):
             if line.startswith("**Visibility:**"):
                 visibility = line.split("**Visibility:**")[1].strip()
                 break
-        if visibility != "all" and not session.is_hr_admin:
+        if visibility != "all" and not session.is_hr:
             continue
         title = os.path.basename(path).replace(".md", "").replace("_", " ").title()
         out.append(

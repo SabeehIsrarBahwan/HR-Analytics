@@ -148,6 +148,74 @@ export function AttritionChart({
   );
 }
 
+interface DistDatum {
+  label: string;
+  current: number;
+  approved?: number;
+  gap?: number;
+  attrition_pct?: number;
+  open_roles?: number;
+}
+
+function DistributionTooltip({ active, payload }: any) {
+  if (!active || !payload?.length) return null;
+  const d: DistDatum = payload[0].payload;
+  return (
+    <div className="rounded-lg border bg-card px-3 py-2 text-xs shadow-md">
+      <div className="mb-1 font-semibold">{d.label}</div>
+      <div className="space-y-0.5 text-muted-foreground">
+        <div>Current: <span className="font-medium text-foreground">{d.current.toLocaleString()}</span></div>
+        {d.approved !== undefined && (
+          <div>Approved: <span className="font-medium text-foreground">{d.approved.toLocaleString()}</span></div>
+        )}
+        {d.gap !== undefined && d.gap > 0 && (
+          <div>Gap: <span className="font-medium text-warning">-{d.gap}</span></div>
+        )}
+        {d.attrition_pct !== undefined && (
+          <div>Attrition: <span className="font-medium text-foreground">{d.attrition_pct}%</span></div>
+        )}
+        {d.open_roles !== undefined && (
+          <div>Open roles: <span className="font-medium text-foreground">{d.open_roles}</span></div>
+        )}
+      </div>
+      <div className="mt-1.5 text-[10px] text-muted-foreground/70">Click to drill down</div>
+    </div>
+  );
+}
+
+/** Clickable current-vs-approved distribution — the primary drill-down chart. */
+export function DistributionChart({
+  data,
+  onSelect,
+  showApproved = true,
+}: {
+  data: DistDatum[];
+  onSelect?: (label: string) => void;
+  showApproved?: boolean;
+}) {
+  const t = useChartTheme();
+  return (
+    <ResponsiveContainer width="100%" height={300}>
+      <BarChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }} barGap={2}>
+        <CartesianGrid strokeDasharray="3 3" stroke={t.grid} vertical={false} />
+        <XAxis dataKey="label" tick={{ fill: t.axis, fontSize: 11 }} tickLine={false} axisLine={false} interval={0} angle={-20} textAnchor="end" height={70} />
+        <YAxis tick={{ fill: t.axis, fontSize: AXIS_FONT }} tickLine={false} axisLine={false} />
+        <Tooltip content={<DistributionTooltip />} cursor={{ fill: t.grid, opacity: 0.3 }} />
+        {showApproved && <Legend wrapperStyle={{ fontSize: 12 }} />}
+        <Bar
+          dataKey="current"
+          name="Current"
+          fill={t.series[0]}
+          radius={[4, 4, 0, 0]}
+          cursor={onSelect ? "pointer" : undefined}
+          onClick={(d: any) => onSelect?.(d.label)}
+        />
+        {showApproved && <Bar dataKey="approved" name="Approved" fill={t.series[1]} radius={[4, 4, 0, 0]} />}
+      </BarChart>
+    </ResponsiveContainer>
+  );
+}
+
 export function ForecastChart({
   data,
 }: {

@@ -1,125 +1,650 @@
 {
   "as_of_date": "2026-07-01",
   "currency": "USD",
+  "current_period": "FY26 Q2",
+  "previous_period": "FY25 Q4",
   "company_profile": {
     "name": "Helixa Biosciences",
     "industry": "Biotechnology",
     "fiscal_year": "FY2026"
   },
-  "headcount_summary": {
-    "starting_headcount": 1180,
-    "current_headcount": 1247,
-    "board_approved_headcount": 1400,
-    "budgeted_headcount": 1360,
-    "projected_headcount": 1355,
-    "additional_approved_headcount": 40,
-    "notes": "Projected reflects confirmed offers and expected attrition through FY2026 year-end."
-  },
+  "teams": [
+    {
+      "team": "Molecular Biology",
+      "business_unit": "Research & Discovery",
+      "country": "United States",
+      "headcount": 78,
+      "approved": 88,
+      "voluntary_exits": 5,
+      "involuntary_exits": 3,
+      "regrettable_exits": 4,
+      "non_regrettable_exits": 4,
+      "attrition_pct": 9.8,
+      "open_roles": 12,
+      "committed_budget": 11397110
+    },
+    {
+      "team": "Genomics",
+      "business_unit": "Research & Discovery",
+      "country": "United States",
+      "headcount": 64,
+      "approved": 72,
+      "voluntary_exits": 4,
+      "involuntary_exits": 2,
+      "regrettable_exits": 3,
+      "non_regrettable_exits": 3,
+      "attrition_pct": 9.8,
+      "open_roles": 9,
+      "committed_budget": 9351475
+    },
+    {
+      "team": "Assay Development",
+      "business_unit": "Research & Discovery",
+      "country": "United Kingdom",
+      "headcount": 52,
+      "approved": 59,
+      "voluntary_exits": 3,
+      "involuntary_exits": 2,
+      "regrettable_exits": 2,
+      "non_regrettable_exits": 3,
+      "attrition_pct": 9.8,
+      "open_roles": 8,
+      "committed_budget": 7598074
+    },
+    {
+      "team": "Computational Biology",
+      "business_unit": "Research & Discovery",
+      "country": "Germany",
+      "headcount": 46,
+      "approved": 52,
+      "voluntary_exits": 3,
+      "involuntary_exits": 2,
+      "regrettable_exits": 2,
+      "non_regrettable_exits": 3,
+      "attrition_pct": 9.8,
+      "open_roles": 7,
+      "committed_budget": 6721373
+    },
+    {
+      "team": "Medicinal Chemistry",
+      "business_unit": "Research & Discovery",
+      "country": "Switzerland",
+      "headcount": 58,
+      "approved": 66,
+      "voluntary_exits": 4,
+      "involuntary_exits": 2,
+      "regrettable_exits": 3,
+      "non_regrettable_exits": 3,
+      "attrition_pct": 9.8,
+      "open_roles": 9,
+      "committed_budget": 8474774
+    },
+    {
+      "team": "Discovery \u2013 Bengaluru",
+      "business_unit": "Research & Discovery",
+      "country": "India",
+      "headcount": 86,
+      "approved": 97,
+      "voluntary_exits": 5,
+      "involuntary_exits": 3,
+      "regrettable_exits": 4,
+      "non_regrettable_exits": 4,
+      "attrition_pct": 9.8,
+      "open_roles": 13,
+      "committed_budget": 12566045
+    },
+    {
+      "team": "Clinical Operations",
+      "business_unit": "Clinical Development",
+      "country": "United States",
+      "headcount": 74,
+      "approved": 82,
+      "voluntary_exits": 5,
+      "involuntary_exits": 3,
+      "regrettable_exits": 4,
+      "non_regrettable_exits": 4,
+      "attrition_pct": 10.2,
+      "open_roles": 9,
+      "committed_budget": 10812643
+    },
+    {
+      "team": "Biostatistics",
+      "business_unit": "Clinical Development",
+      "country": "United States",
+      "headcount": 48,
+      "approved": 53,
+      "voluntary_exits": 3,
+      "involuntary_exits": 2,
+      "regrettable_exits": 2,
+      "non_regrettable_exits": 3,
+      "attrition_pct": 10.2,
+      "open_roles": 6,
+      "committed_budget": 7013606
+    },
+    {
+      "team": "Clinical Data Management",
+      "business_unit": "Clinical Development",
+      "country": "India",
+      "headcount": 62,
+      "approved": 69,
+      "voluntary_exits": 4,
+      "involuntary_exits": 2,
+      "regrettable_exits": 3,
+      "non_regrettable_exits": 3,
+      "attrition_pct": 10.2,
+      "open_roles": 8,
+      "committed_budget": 9059242
+    },
+    {
+      "team": "Pharmacovigilance",
+      "business_unit": "Clinical Development",
+      "country": "United Kingdom",
+      "headcount": 41,
+      "approved": 46,
+      "voluntary_exits": 3,
+      "involuntary_exits": 1,
+      "regrettable_exits": 2,
+      "non_regrettable_exits": 2,
+      "attrition_pct": 10.2,
+      "open_roles": 6,
+      "committed_budget": 5990789
+    },
+    {
+      "team": "Medical Affairs",
+      "business_unit": "Clinical Development",
+      "country": "Germany",
+      "headcount": 39,
+      "approved": 43,
+      "voluntary_exits": 3,
+      "involuntary_exits": 1,
+      "regrettable_exits": 2,
+      "non_regrettable_exits": 2,
+      "attrition_pct": 10.2,
+      "open_roles": 5,
+      "committed_budget": 5698555
+    },
+    {
+      "team": "Clinical \u2013 APAC",
+      "business_unit": "Clinical Development",
+      "country": "Singapore",
+      "headcount": 27,
+      "approved": 30,
+      "voluntary_exits": 2,
+      "involuntary_exits": 1,
+      "regrettable_exits": 1,
+      "non_regrettable_exits": 2,
+      "attrition_pct": 10.2,
+      "open_roles": 4,
+      "committed_budget": 3945154
+    },
+    {
+      "team": "Process Development",
+      "business_unit": "Manufacturing (CMC)",
+      "country": "Switzerland",
+      "headcount": 44,
+      "approved": 48,
+      "voluntary_exits": 4,
+      "involuntary_exits": 2,
+      "regrettable_exits": 3,
+      "non_regrettable_exits": 3,
+      "attrition_pct": 12.6,
+      "open_roles": 5,
+      "committed_budget": 6429139
+    },
+    {
+      "team": "QA / QC",
+      "business_unit": "Manufacturing (CMC)",
+      "country": "United States",
+      "headcount": 58,
+      "approved": 63,
+      "voluntary_exits": 5,
+      "involuntary_exits": 2,
+      "regrettable_exits": 3,
+      "non_regrettable_exits": 4,
+      "attrition_pct": 12.6,
+      "open_roles": 6,
+      "committed_budget": 8474774
+    },
+    {
+      "team": "Supply Chain",
+      "business_unit": "Manufacturing (CMC)",
+      "country": "Germany",
+      "headcount": 34,
+      "approved": 37,
+      "voluntary_exits": 3,
+      "involuntary_exits": 1,
+      "regrettable_exits": 2,
+      "non_regrettable_exits": 2,
+      "attrition_pct": 12.6,
+      "open_roles": 4,
+      "committed_budget": 4967971
+    },
+    {
+      "team": "Manufacturing Ops",
+      "business_unit": "Manufacturing (CMC)",
+      "country": "United States",
+      "headcount": 46,
+      "approved": 50,
+      "voluntary_exits": 4,
+      "involuntary_exits": 2,
+      "regrettable_exits": 3,
+      "non_regrettable_exits": 3,
+      "attrition_pct": 12.6,
+      "open_roles": 5,
+      "committed_budget": 6721373
+    },
+    {
+      "team": "CMC \u2013 Bengaluru",
+      "business_unit": "Manufacturing (CMC)",
+      "country": "India",
+      "headcount": 30,
+      "approved": 32,
+      "voluntary_exits": 3,
+      "involuntary_exits": 1,
+      "regrettable_exits": 2,
+      "non_regrettable_exits": 2,
+      "attrition_pct": 12.6,
+      "open_roles": 3,
+      "committed_budget": 4383504
+    },
+    {
+      "team": "Sales \u2013 US",
+      "business_unit": "Commercial",
+      "country": "United States",
+      "headcount": 62,
+      "approved": 66,
+      "voluntary_exits": 6,
+      "involuntary_exits": 3,
+      "regrettable_exits": 4,
+      "non_regrettable_exits": 5,
+      "attrition_pct": 15.1,
+      "open_roles": 5,
+      "committed_budget": 9059242
+    },
+    {
+      "team": "Marketing",
+      "business_unit": "Commercial",
+      "country": "United States",
+      "headcount": 34,
+      "approved": 36,
+      "voluntary_exits": 3,
+      "involuntary_exits": 2,
+      "regrettable_exits": 2,
+      "non_regrettable_exits": 3,
+      "attrition_pct": 15.1,
+      "open_roles": 3,
+      "committed_budget": 4967971
+    },
+    {
+      "team": "Market Access",
+      "business_unit": "Commercial",
+      "country": "United Kingdom",
+      "headcount": 28,
+      "approved": 30,
+      "voluntary_exits": 3,
+      "involuntary_exits": 1,
+      "regrettable_exits": 2,
+      "non_regrettable_exits": 2,
+      "attrition_pct": 15.1,
+      "open_roles": 3,
+      "committed_budget": 4091270
+    },
+    {
+      "team": "Commercial \u2013 EU",
+      "business_unit": "Commercial",
+      "country": "Germany",
+      "headcount": 20,
+      "approved": 21,
+      "voluntary_exits": 2,
+      "involuntary_exits": 1,
+      "regrettable_exits": 1,
+      "non_regrettable_exits": 2,
+      "attrition_pct": 15.1,
+      "open_roles": 1,
+      "committed_budget": 2922336
+    },
+    {
+      "team": "Commercial \u2013 APAC",
+      "business_unit": "Commercial",
+      "country": "Singapore",
+      "headcount": 14,
+      "approved": 15,
+      "voluntary_exits": 1,
+      "involuntary_exits": 1,
+      "regrettable_exits": 1,
+      "non_regrettable_exits": 1,
+      "attrition_pct": 15.1,
+      "open_roles": 1,
+      "committed_budget": 2045635
+    },
+    {
+      "team": "Regulatory Strategy",
+      "business_unit": "Regulatory Affairs",
+      "country": "United States",
+      "headcount": 30,
+      "approved": 31,
+      "voluntary_exits": 1,
+      "involuntary_exits": 1,
+      "regrettable_exits": 1,
+      "non_regrettable_exits": 1,
+      "attrition_pct": 8.3,
+      "open_roles": 2,
+      "committed_budget": 4383504
+    },
+    {
+      "team": "Regulatory Operations",
+      "business_unit": "Regulatory Affairs",
+      "country": "United Kingdom",
+      "headcount": 26,
+      "approved": 27,
+      "voluntary_exits": 1,
+      "involuntary_exits": 1,
+      "regrettable_exits": 1,
+      "non_regrettable_exits": 1,
+      "attrition_pct": 8.3,
+      "open_roles": 2,
+      "committed_budget": 3799037
+    },
+    {
+      "team": "Regulatory \u2013 EU",
+      "business_unit": "Regulatory Affairs",
+      "country": "Switzerland",
+      "headcount": 19,
+      "approved": 20,
+      "voluntary_exits": 1,
+      "involuntary_exits": 1,
+      "regrettable_exits": 1,
+      "non_regrettable_exits": 1,
+      "attrition_pct": 8.3,
+      "open_roles": 1,
+      "committed_budget": 2776219
+    },
+    {
+      "team": "Regulatory \u2013 APAC",
+      "business_unit": "Regulatory Affairs",
+      "country": "Singapore",
+      "headcount": 21,
+      "approved": 22,
+      "voluntary_exits": 1,
+      "involuntary_exits": 1,
+      "regrettable_exits": 1,
+      "non_regrettable_exits": 1,
+      "attrition_pct": 8.3,
+      "open_roles": 1,
+      "committed_budget": 3068453
+    },
+    {
+      "team": "Finance",
+      "business_unit": "G&A (Corporate)",
+      "country": "United States",
+      "headcount": 30,
+      "approved": 33,
+      "voluntary_exits": 1,
+      "involuntary_exits": 1,
+      "regrettable_exits": 1,
+      "non_regrettable_exits": 1,
+      "attrition_pct": 7.5,
+      "open_roles": 4,
+      "committed_budget": 4383504
+    },
+    {
+      "team": "People & HR",
+      "business_unit": "G&A (Corporate)",
+      "country": "United States",
+      "headcount": 22,
+      "approved": 24,
+      "voluntary_exits": 1,
+      "involuntary_exits": 1,
+      "regrettable_exits": 1,
+      "non_regrettable_exits": 1,
+      "attrition_pct": 7.5,
+      "open_roles": 2,
+      "committed_budget": 3214570
+    },
+    {
+      "team": "IT",
+      "business_unit": "G&A (Corporate)",
+      "country": "India",
+      "headcount": 28,
+      "approved": 31,
+      "voluntary_exits": 1,
+      "involuntary_exits": 1,
+      "regrettable_exits": 1,
+      "non_regrettable_exits": 1,
+      "attrition_pct": 7.5,
+      "open_roles": 4,
+      "committed_budget": 4091270
+    },
+    {
+      "team": "Legal",
+      "business_unit": "G&A (Corporate)",
+      "country": "United Kingdom",
+      "headcount": 14,
+      "approved": 15,
+      "voluntary_exits": 1,
+      "involuntary_exits": 0,
+      "regrettable_exits": 0,
+      "non_regrettable_exits": 1,
+      "attrition_pct": 7.5,
+      "open_roles": 1,
+      "committed_budget": 2045635
+    },
+    {
+      "team": "Facilities",
+      "business_unit": "G&A (Corporate)",
+      "country": "Canada",
+      "headcount": 12,
+      "approved": 13,
+      "voluntary_exits": 1,
+      "involuntary_exits": 0,
+      "regrettable_exits": 0,
+      "non_regrettable_exits": 1,
+      "attrition_pct": 7.5,
+      "open_roles": 1,
+      "committed_budget": 1753402
+    }
+  ],
+  "grade_ratios": [
+    {
+      "grade": "G1 - Associate",
+      "ratio": 0.215
+    },
+    {
+      "grade": "G2 - Scientist",
+      "ratio": 0.273
+    },
+    {
+      "grade": "G3 - Senior Scientist",
+      "ratio": 0.208
+    },
+    {
+      "grade": "G4 - Principal",
+      "ratio": 0.143
+    },
+    {
+      "grade": "G5 - Director",
+      "ratio": 0.097
+    },
+    {
+      "grade": "G6 - VP",
+      "ratio": 0.046
+    },
+    {
+      "grade": "G7 - Executive",
+      "ratio": 0.018
+    }
+  ],
+  "category_split": [
+    {
+      "category": "FTE",
+      "current": 1124
+    },
+    {
+      "category": "EOR",
+      "current": 123
+    }
+  ],
   "budget": {
     "original_budget": 214000000,
     "additional_budget": 12500000,
     "total_budget": 226500000,
-    "committed_spend": 198400000,
-    "budget_utilization_pct": 87.6,
+    "committed_spend": 182207649,
+    "budget_utilization_pct": 80.4,
     "average_fully_loaded_cost_per_fte": 166800,
     "average_cost_per_eor": 142000
   },
-  "headcount_by_country": [
-    {"country": "United States", "current": 512, "approved": 560},
-    {"country": "United Kingdom", "current": 168, "approved": 180},
-    {"country": "Germany", "current": 143, "approved": 165},
-    {"country": "Switzerland", "current": 121, "approved": 130},
-    {"country": "India", "current": 176, "approved": 210},
-    {"country": "Singapore", "current": 74, "approved": 90},
-    {"country": "Canada", "current": 53, "approved": 65}
+  "current_snapshot": {
+    "current_headcount": 1247,
+    "board_approved_headcount": 1371,
+    "open_roles": 150,
+    "annualized_attrition_pct": 10.7,
+    "budget_utilization_pct": 80.4,
+    "vacancy_rate_pct": 9.0
+  },
+  "previous_snapshot": {
+    "current_headcount": 1182,
+    "board_approved_headcount": 1371,
+    "open_roles": 177,
+    "annualized_attrition_pct": 12.3,
+    "budget_utilization_pct": 82.1,
+    "vacancy_rate_pct": 13.8
+  },
+  "period_snapshots": [
+    {
+      "period": "FY25 Q3",
+      "current_headcount": 1153,
+      "annualized_attrition_pct": 13.1,
+      "open_roles": 195,
+      "budget_utilization_pct": 78.9,
+      "board_approved_headcount": 1371,
+      "vacancy_rate_pct": 15.9
+    },
+    {
+      "period": "FY25 Q4",
+      "current_headcount": 1182,
+      "annualized_attrition_pct": 12.3,
+      "open_roles": 177,
+      "budget_utilization_pct": 82.1,
+      "board_approved_headcount": 1371,
+      "vacancy_rate_pct": 13.8
+    },
+    {
+      "period": "FY26 Q1",
+      "current_headcount": 1213,
+      "annualized_attrition_pct": 11.4,
+      "open_roles": 162,
+      "budget_utilization_pct": 85.0,
+      "board_approved_headcount": 1371,
+      "vacancy_rate_pct": 11.5
+    },
+    {
+      "period": "FY26 Q2",
+      "current_headcount": 1247,
+      "annualized_attrition_pct": 10.7,
+      "open_roles": 150,
+      "budget_utilization_pct": 80.4,
+      "board_approved_headcount": 1371,
+      "vacancy_rate_pct": 9.0
+    }
   ],
-  "headcount_by_location": [
-    {"location": "Boston HQ", "current": 388},
-    {"location": "San Francisco", "current": 124},
-    {"location": "Cambridge UK", "current": 168},
-    {"location": "Munich", "current": 143},
-    {"location": "Basel", "current": 121},
-    {"location": "Bengaluru", "current": 176},
-    {"location": "Singapore", "current": 74},
-    {"location": "Remote", "current": 53}
-  ],
-  "headcount_by_grade": [
-    {"grade": "G1 - Associate", "current": 268},
-    {"grade": "G2 - Scientist", "current": 341},
-    {"grade": "G3 - Senior Scientist", "current": 259},
-    {"grade": "G4 - Principal", "current": 178},
-    {"grade": "G5 - Director", "current": 121},
-    {"grade": "G6 - VP", "current": 58},
-    {"grade": "G7 - Executive", "current": 22}
-  ],
-  "headcount_by_business_unit": [
-    {"business_unit": "Research & Discovery", "current": 384, "approved": 430},
-    {"business_unit": "Clinical Development", "current": 291, "approved": 320},
-    {"business_unit": "Manufacturing (CMC)", "current": 212, "approved": 240},
-    {"business_unit": "Commercial", "current": 158, "approved": 175},
-    {"business_unit": "Regulatory Affairs", "current": 96, "approved": 105},
-    {"business_unit": "G&A (Corporate)", "current": 106, "approved": 130}
-  ],
-  "headcount_by_category": [
-    {"category": "FTE", "current": 1123},
-    {"category": "EOR", "current": 124}
+  "headcount_trend": [
+    {
+      "month": "2025-07",
+      "headcount": 1129
+    },
+    {
+      "month": "2025-08",
+      "headcount": 1140
+    },
+    {
+      "month": "2025-09",
+      "headcount": 1150
+    },
+    {
+      "month": "2025-10",
+      "headcount": 1161
+    },
+    {
+      "month": "2025-11",
+      "headcount": 1172
+    },
+    {
+      "month": "2025-12",
+      "headcount": 1183
+    },
+    {
+      "month": "2026-01",
+      "headcount": 1193
+    },
+    {
+      "month": "2026-02",
+      "headcount": 1204
+    },
+    {
+      "month": "2026-03",
+      "headcount": 1215
+    },
+    {
+      "month": "2026-04",
+      "headcount": 1226
+    },
+    {
+      "month": "2026-05",
+      "headcount": 1236
+    },
+    {
+      "month": "2026-06",
+      "headcount": 1247
+    }
   ],
   "hiring_pipeline": [
-    {"stage": "Screening", "candidates": 214},
-    {"stage": "Interview", "candidates": 138},
-    {"stage": "Executive Review", "candidates": 47},
-    {"stage": "Offer", "candidates": 29},
-    {"stage": "Pending Start", "candidates": 34}
-  ],
-  "open_roles": {
-    "total": 113,
-    "posted": 78,
-    "not_posted": 35,
-    "backfill": 41,
-    "new_headcount": 72,
-    "by_business_unit": [
-      {"business_unit": "Research & Discovery", "open": 46},
-      {"business_unit": "Clinical Development", "open": 29},
-      {"business_unit": "Manufacturing (CMC)", "open": 18},
-      {"business_unit": "Commercial", "open": 9},
-      {"business_unit": "Regulatory Affairs", "open": 5},
-      {"business_unit": "G&A (Corporate)", "open": 6}
-    ]
-  },
-  "turnover": {
-    "period": "FY2026 YTD",
-    "total_exits": 94,
-    "voluntary": 61,
-    "involuntary": 33,
-    "regrettable": 44,
-    "non_regrettable": 50,
-    "annualized_attrition_pct": 11.4,
-    "by_business_unit": [
-      {"business_unit": "Research & Discovery", "voluntary": 18, "involuntary": 7, "regrettable": 15, "non_regrettable": 10, "attrition_pct": 9.8},
-      {"business_unit": "Clinical Development", "voluntary": 13, "involuntary": 6, "regrettable": 11, "non_regrettable": 8, "attrition_pct": 10.2},
-      {"business_unit": "Manufacturing (CMC)", "voluntary": 9, "involuntary": 8, "regrettable": 5, "non_regrettable": 12, "attrition_pct": 12.6},
-      {"business_unit": "Commercial", "voluntary": 12, "involuntary": 5, "regrettable": 9, "non_regrettable": 8, "attrition_pct": 15.1},
-      {"business_unit": "Regulatory Affairs", "voluntary": 5, "involuntary": 3, "regrettable": 2, "non_regrettable": 6, "attrition_pct": 8.3},
-      {"business_unit": "G&A (Corporate)", "voluntary": 4, "involuntary": 4, "regrettable": 2, "non_regrettable": 6, "attrition_pct": 7.5}
-    ]
-  },
-  "headcount_trend": [
-    {"month": "2025-08", "headcount": 1180},
-    {"month": "2025-09", "headcount": 1192},
-    {"month": "2025-10", "headcount": 1201},
-    {"month": "2025-11", "headcount": 1210},
-    {"month": "2025-12", "headcount": 1218},
-    {"month": "2026-01", "headcount": 1223},
-    {"month": "2026-02", "headcount": 1229},
-    {"month": "2026-03", "headcount": 1234},
-    {"month": "2026-04", "headcount": 1238},
-    {"month": "2026-05", "headcount": 1242},
-    {"month": "2026-06", "headcount": 1247}
+    {
+      "stage": "Screening",
+      "candidates": 214
+    },
+    {
+      "stage": "Interview",
+      "candidates": 138
+    },
+    {
+      "stage": "Executive Review",
+      "candidates": 47
+    },
+    {
+      "stage": "Offer",
+      "candidates": 29
+    },
+    {
+      "stage": "Pending Start",
+      "candidates": 34
+    }
   ],
   "hiring_forecast": [
-    {"quarter": "FY26 Q1", "planned_hires": 58, "projected_headcount": 1223, "budget_normalized_cost": 48200000},
-    {"quarter": "FY26 Q2", "planned_hires": 64, "projected_headcount": 1247, "budget_normalized_cost": 51600000},
-    {"quarter": "FY26 Q3", "planned_hires": 71, "projected_headcount": 1301, "budget_normalized_cost": 55900000},
-    {"quarter": "FY26 Q4", "planned_hires": 66, "projected_headcount": 1355, "budget_normalized_cost": 58300000}
-  ]
+    {
+      "quarter": "FY26 Q1",
+      "planned_hires": 58,
+      "projected_headcount": 1213,
+      "budget_normalized_cost": 48200000
+    },
+    {
+      "quarter": "FY26 Q2",
+      "planned_hires": 64,
+      "projected_headcount": 1247,
+      "budget_normalized_cost": 51600000
+    },
+    {
+      "quarter": "FY26 Q3",
+      "planned_hires": 71,
+      "projected_headcount": 1301,
+      "budget_normalized_cost": 55900000
+    },
+    {
+      "quarter": "FY26 Q4",
+      "planned_hires": 66,
+      "projected_headcount": 1355,
+      "budget_normalized_cost": 58300000
+    }
+  ],
+  "projected_headcount_fy_end": 1355,
+  "additional_approved_headcount": 40
 }

@@ -5,11 +5,12 @@ import { Topbar } from "@/components/layout/Topbar";
 import { DashboardPage } from "@/pages/DashboardPage";
 import { CopilotPage } from "@/pages/CopilotPage";
 import { PoliciesPage } from "@/pages/PoliciesPage";
-import { AuditPage } from "@/pages/AuditPage";
-import { SettingsPage } from "@/pages/SettingsPage";
+import { GovernancePage } from "@/pages/GovernancePage";
+import { FutureCapabilitiesPage } from "@/pages/FutureCapabilitiesPage";
+import { ArchitecturePage } from "@/pages/ArchitecturePage";
 
 function Shell() {
-  const [page, setPage] = useState<PageKey>("dashboard");
+  const [page, setPage] = useState<PageKey>("dashboard"); // analytics dashboard is the landing page
   const { loading } = useSession();
 
   return (
@@ -23,10 +24,11 @@ function Shell() {
           ) : (
             <div className="animate-fade-in h-full">
               {page === "dashboard" && <DashboardPage />}
+              {page === "audit" && <GovernancePage />}
+              {page === "future" && <FutureCapabilitiesPage />}
+              {page === "architecture" && <ArchitecturePage />}
               {page === "copilot" && <CopilotPage />}
               {page === "policies" && <PoliciesPage />}
-              {page === "audit" && <AuditPage />}
-              {page === "settings" && <SettingsPage />}
             </div>
           )}
         </main>

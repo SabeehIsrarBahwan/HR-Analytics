@@ -26,6 +26,32 @@ CREATE TABLE IF NOT EXISTS interactions (
 );
 """
 
+# Governance/report-access trail: who viewed which report, at what scope and
+# filters. This is the "who accessed which reports and filters" audit the
+# platform surfaces to HR/Executive governance roles.
+REPORT_ACCESS_SCHEMA = """
+CREATE TABLE IF NOT EXISTS report_access (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    timestamp TEXT NOT NULL,
+    employee_id TEXT NOT NULL,
+    role TEXT NOT NULL,
+    report TEXT NOT NULL,
+    scope TEXT,                  -- e.g. business-unit scope applied server-side
+    filters TEXT NOT NULL,       -- JSON of applied filters
+    sensitive INTEGER NOT NULL DEFAULT 0
+);
+"""
+
+
+@dataclass
+class ReportAccessEntry:
+    employee_id: str
+    role: str
+    report: str
+    scope: str | None = None
+    filters: dict | None = None
+    sensitive: bool = False
+
 
 @dataclass
 class AuditEntry:
@@ -53,7 +79,43 @@ def _connect():
 def init_db():
     with _connect() as conn:
         conn.execute(SCHEMA)
+        conn.execute(REPORT_ACCESS_SCHEMA)
         conn.commit()
+
+
+def log_report_access(entry: ReportAccessEntry) -> int:
+    with _connect() as conn:
+        cursor = conn.execute(
+            """
+            INSERT INTO report_access (timestamp, employee_id, role, report, scope, filters, sensitive)
+            VALUES (datetime('now'), ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                entry.employee_id,
+                entry.role,
+                entry.report,
+                entry.scope,
+                json.dumps(entry.filters or {}),
+                int(entry.sensitive),
+            ),
+        )
+        conn.commit()
+        return cursor.lastrowid
+
+
+def list_report_access(limit: int = 200) -> list[dict]:
+    with _connect() as conn:
+        conn.row_factory = sqlite3.Row
+        rows = conn.execute(
+            "SELECT * FROM report_access ORDER BY id DESC LIMIT ?", (limit,)
+        ).fetchall()
+        out = []
+        for row in rows:
+            d = dict(row)
+            d["filters"] = json.loads(d["filters"])
+            d["sensitive"] = bool(d["sensitive"])
+            out.append(d)
+        return out
 
 
 def log_interaction(entry: AuditEntry) -> int:

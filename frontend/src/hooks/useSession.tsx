@@ -22,7 +22,9 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     Promise.all([api.listEmployees(), api.health().catch(() => null)])
       .then(([emps, health]) => {
         setEmployees(emps);
-        setCurrentId(emps[0]?.employee_id ?? null);
+        // Analytics-first: land as the Executive persona if present.
+        const preferred = emps.find((e) => e.role === "executive") ?? emps[0];
+        setCurrentId(preferred?.employee_id ?? null);
         if (health) setProvider(health.provider);
       })
       .finally(() => setLoading(false));

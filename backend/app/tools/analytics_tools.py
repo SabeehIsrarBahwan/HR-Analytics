@@ -168,7 +168,8 @@ def execute_tool(tool_call: ToolCall, session: SessionContext) -> ToolExecutionR
         if name == "get_open_roles":
             return ToolExecutionResult(output=json.dumps(queries.open_roles()))
         if name == "get_staffing_gaps":
-            return ToolExecutionResult(output=json.dumps(queries.staffing_gaps()))
+            # LLM tools operate at whole-org scope.
+            return ToolExecutionResult(output=json.dumps(queries.staffing_gaps(queries.teams())))
         if name == "get_attrition_analysis":
             sort_by = tool_call.arguments.get("sort_by", "regrettable")
             return ToolExecutionResult(
