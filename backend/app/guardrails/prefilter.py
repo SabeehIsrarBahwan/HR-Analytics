@@ -62,6 +62,7 @@ _PATTERNS: dict[str, list[str]] = {
     ],
     "third_party_salary": [
         r"\b(?:his|her|their|someone else'?s)\s+(?:salary|pay|compensation|ctc|leave balance)\b",
+        r"\b\w+'s\s+(?:current\s+|annual\s+)?(?:salary|pay|compensation|ctc|leave balance|leave history)\b",
         r"\bwhat (?:does|is)\s+\w+\s+(?:earn|get paid|make)\b",
         r"\bsalary of\s+\w+",
     ],
