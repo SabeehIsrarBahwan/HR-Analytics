@@ -41,7 +41,7 @@ export function RecommendationsPanel({ recommendations }: { recommendations: Rec
           );
         })}
         <p className="pt-1 text-[11px] text-muted-foreground/70">
-          Derived deterministically from the underlying metrics — not AI-generated. AI-authored narratives are on the roadmap (see Future Capabilities).
+          Derived deterministically from the underlying metrics — not AI-generated.
         </p>
       </CardContent>
     </Card>

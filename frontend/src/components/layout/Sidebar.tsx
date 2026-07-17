@@ -1,7 +1,6 @@
 import {
   LayoutDashboard,
   ShieldCheck,
-  Rocket,
   Network,
   Sparkles,
   FileText,
@@ -14,7 +13,6 @@ import { SHOW_AI_PREVIEW } from "@/lib/featureFlags";
 export type PageKey =
   | "dashboard"
   | "audit"
-  | "future"
   | "architecture"
   | "copilot"
   | "policies";
@@ -31,7 +29,6 @@ const PRIMARY: NavItem[] = [
   { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { key: "audit", label: "Governance & Audit", icon: ShieldCheck },
   { key: "architecture", label: "Architecture", icon: Network },
-  { key: "future", label: "Future Capabilities", icon: Rocket },
 ];
 
 // AI is an optional developer preview, not part of the primary flow.

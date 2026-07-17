@@ -6,7 +6,6 @@ import { DashboardPage } from "@/pages/DashboardPage";
 import { CopilotPage } from "@/pages/CopilotPage";
 import { PoliciesPage } from "@/pages/PoliciesPage";
 import { GovernancePage } from "@/pages/GovernancePage";
-import { FutureCapabilitiesPage } from "@/pages/FutureCapabilitiesPage";
 import { ArchitecturePage } from "@/pages/ArchitecturePage";
 
 function Shell() {
@@ -25,7 +24,6 @@ function Shell() {
             <div className="animate-fade-in h-full">
               {page === "dashboard" && <DashboardPage />}
               {page === "audit" && <GovernancePage />}
-              {page === "future" && <FutureCapabilitiesPage />}
               {page === "architecture" && <ArchitecturePage />}
               {page === "copilot" && <CopilotPage />}
               {page === "policies" && <PoliciesPage />}

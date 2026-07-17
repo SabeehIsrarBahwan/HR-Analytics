@@ -9,7 +9,6 @@ const PAGE_TITLES: Record<string, string> = {
   copilot: "AI Assistant",
   policies: "HR Policies",
   audit: "Governance & Audit",
-  future: "Future Capabilities",
   architecture: "Production Architecture",
 };
 
@@ -17,7 +16,6 @@ const PAGE_SUBTITLES: Record<string, string> = {
   dashboard: "Governed workforce analytics · FY26 Q2",
   audit: "Role-based access & report-access audit",
   architecture: "From governed data platform to consumption",
-  future: "Phased roadmap on the governed foundation",
   copilot: "Developer preview · built on the governed layer",
   policies: "Developer preview · policy knowledge base",
 };
