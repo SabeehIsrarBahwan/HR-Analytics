@@ -33,12 +33,6 @@ const SUGGESTED = [
   { icon: FileText, text: "What is our work from home policy?" },
 ];
 
-const CONFIDENCE_VARIANT: Record<string, "success" | "warning" | "destructive"> = {
-  high: "success",
-  medium: "warning",
-  low: "destructive",
-};
-
 let msgId = 0;
 
 export function CopilotPage() {
@@ -238,11 +232,6 @@ function MetaRow({
       {meta.tool_used && (
         <Badge variant="default">
           <Wrench className="h-3 w-3" /> {meta.tool_used}
-        </Badge>
-      )}
-      {meta.confidence && !meta.escalated && (
-        <Badge variant={CONFIDENCE_VARIANT[meta.confidence] ?? "secondary"}>
-          confidence: {meta.confidence}
         </Badge>
       )}
     </div>
