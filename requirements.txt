@@ -1,6 +1,10 @@
+# Slim dependency set (analytics platform only) — this is what serverless
+# deployments (e.g. Vercel) install, keeping the function small. The AI
+# assistant degrades gracefully to "not enabled" without its heavier deps.
+#
+# For the FULL experience including the AI assistant (RAG + tool-calling),
+# install the complete set instead:
+#   pip install -r backend/requirements.txt
 fastapi>=0.110
 uvicorn[standard]>=0.29
 pydantic>=2.6
-openai>=1.30
-anthropic>=0.30
-chromadb>=0.5

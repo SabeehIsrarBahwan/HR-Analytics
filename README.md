@@ -159,10 +159,13 @@ embeddings; Anthropic adapter ready) · Chroma (RAG vector store) · SQLite (aud
 cd hr-chatbot-poc
 python -m venv .venv
 .venv\Scripts\activate            # PowerShell: .venv\Scripts\Activate.ps1
-pip install -r requirements.txt
+pip install -r backend/requirements.txt   # full set (incl. the AI assistant)
 
 cd frontend && npm install && npm run build && cd ..   # builds frontend/dist
 ```
+
+> The root `requirements.txt` is a **slim** set (analytics platform only) used by
+> serverless deploys. For local development install `backend/requirements.txt` as above.
 
 Set your OpenAI key **in your own terminal** (never written to any file here). Required only for
 the secondary AI Assistant + RAG ingestion — the entire analytics dashboard runs without it:
@@ -187,6 +190,30 @@ uvicorn app.main:app --port 8000    # serves API + built dashboard
 
 Open **http://localhost:8000** — it lands on the dashboard. Frontend dev mode with hot reload:
 `cd frontend && npm run dev` (proxies `/api` to `:8000`).
+
+## Deploy to Vercel
+
+The repo is Vercel-ready. Vercel builds the React frontend as static assets and runs the FastAPI
+backend as a Python serverless function (`api/index.py`), wired together by `vercel.json`:
+
+- `/api/*` → the FastAPI function; everything else → the static dashboard (SPA fallback).
+- The function installs the **slim** dependencies, so the **analytics platform (dashboards,
+  governance, audit) runs fully**. The **AI Assistant is intentionally disabled** on this
+  serverless target — Chroma needs a persistent disk and its deps exceed the function size
+  limit, so `/api/chat` returns a graceful "not enabled in this deployment" message. The audit
+  trail writes to `/tmp` (ephemeral) there.
+
+**Steps:**
+1. Push this repo to GitHub (done — see below).
+2. In Vercel: **New Project → Import** the GitHub repo. No settings needed — `vercel.json` is
+   detected automatically. Click **Deploy**.
+3. (Optional) To run the AI Assistant live, host the backend on a platform with a writable disk
+   (Render, Railway, Fly.io, a container, etc.) using `backend/requirements.txt`, set
+   `OPENAI_API_KEY`, run `python scripts/ingest.py` once, and point the frontend at it. On
+   Vercel it stays a governed-analytics deployment by design.
+
+To enable/disable the AI preview in the UI regardless of backend, use the `helixa-ai-preview`
+localStorage flag (`on`/`off`).
 
 ## Demo walkthrough
 

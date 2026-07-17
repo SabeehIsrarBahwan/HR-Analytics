@@ -80,6 +80,20 @@ def _system_prompt(chunks: list[retriever.RetrievedChunk]) -> str:
     )
 
 
+AI_DISABLED_MESSAGE = (
+    "The AI Assistant isn't enabled in this deployment. The analytics platform — dashboards, "
+    "governance, and audit — is fully functional. The assistant is an optional capability that "
+    "activates when a model provider is configured (see the Architecture and roadmap)."
+)
+
+
+def _ai_enabled() -> bool:
+    """The AI assistant requires a model provider key. On slim/serverless
+    deployments it's intentionally disabled so the analytics platform still runs
+    with a minimal dependency footprint."""
+    return bool(os.environ.get("OPENAI_API_KEY") or os.environ.get("ANTHROPIC_API_KEY"))
+
+
 @app.post("/api/chat", response_model=ChatResponse)
 def chat(req: ChatRequest):
     try:
@@ -87,7 +101,7 @@ def chat(req: ChatRequest):
     except InvalidSessionError as e:
         raise HTTPException(status_code=400, detail=str(e))
 
-    provider = get_chat_provider()
+    provider_name = os.environ.get("LLM_PROVIDER", "openai")
 
     # 1. Guardrails run BEFORE any LLM call — a match never reaches the model.
     guardrail_result = prefilter.check(req.message)
@@ -98,7 +112,7 @@ def chat(req: ChatRequest):
                 role=session.role,
                 question=req.message,
                 answer=guardrail_result.message,
-                provider=provider.name,
+                provider=provider_name,
                 escalated=True,
                 guardrail_category=guardrail_result.category,
             )
@@ -106,8 +120,17 @@ def chat(req: ChatRequest):
         return ChatResponse(
             answer=guardrail_result.message,
             escalated=True,
-            provider=provider.name,
+            provider=provider_name,
         )
+
+    # AI disabled (no provider key / slim deployment): degrade gracefully rather
+    # than importing the model/vector-store stack or erroring.
+    if not _ai_enabled():
+        return ChatResponse(answer=AI_DISABLED_MESSAGE, provider="unconfigured")
+
+    # Provider + retrieval stack are imported/constructed only once we know the
+    # assistant is enabled, so the analytics deployment needn't ship them.
+    provider = get_chat_provider()
 
     # 2. RBAC-filtered retrieval — restricted docs are never fetched for this role.
     chunks = retriever.retrieve(req.message, role=session.role)
@@ -167,7 +190,13 @@ def get_audit_log(employee_id: str, role: str, limit: int = 200):
 
 @app.get("/api/health")
 def health():
-    return {"status": "ok", "provider": get_chat_provider().name}
+    # Report configuration from the environment without constructing a client,
+    # so this works on deployments where the AI stack isn't installed.
+    return {
+        "status": "ok",
+        "provider": os.environ.get("LLM_PROVIDER", "openai"),
+        "ai_enabled": _ai_enabled(),
+    }
 
 
 @app.get("/api/employees")
@@ -417,4 +446,7 @@ def list_policies(employee_id: str, role: str):
 
 
 # Serve the static frontend last, so it doesn't shadow the /api/* routes above.
-app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")
+# Skipped when the build dir is absent (e.g. serverless deployments where the
+# frontend is served separately as static assets) so app import never fails.
+if not os.environ.get("VERCEL") and os.path.isdir(FRONTEND_DIR):
+    app.mount("/", StaticFiles(directory=FRONTEND_DIR, html=True), name="frontend")

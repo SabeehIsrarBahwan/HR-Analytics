@@ -1,0 +1,9 @@
+# Full dependency set — local development and any deployment that runs the AI
+# assistant (RAG + tool-calling). Install this for the complete experience:
+#   pip install -r backend/requirements.txt
+fastapi>=0.110
+uvicorn[standard]>=0.29
+pydantic>=2.6
+openai>=1.30
+anthropic>=0.30
+chromadb>=0.5

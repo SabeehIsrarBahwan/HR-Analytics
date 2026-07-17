@@ -1,0 +1,8 @@
+# Slim dependency set for the Vercel serverless function.
+# Only what the governed analytics APIs need — keeps the function well under
+# Vercel's size limit. The AI assistant's heavier deps (chromadb, openai,
+# anthropic) are intentionally excluded; the assistant degrades gracefully to a
+# "not enabled in this deployment" response. To run the AI live, deploy the
+# backend with the full backend/requirements.txt on a host with a writable disk.
+fastapi>=0.110
+pydantic>=2.6

@@ -1,7 +1,11 @@
-"""Thin wrapper around a local, persistent Chroma collection."""
-import os
+"""Thin wrapper around a local, persistent Chroma collection.
 
-import chromadb
+`chromadb` is imported lazily inside the functions rather than at module import
+time so that the rest of the application (the analytics platform) can boot in
+environments where chromadb isn't installed — e.g. a slim serverless deployment
+where only the governed analytics APIs run and the AI assistant is disabled.
+"""
+import os
 
 CHROMA_DIR = os.environ.get("CHROMA_DIR", os.path.join(os.path.dirname(__file__), "..", "..", "chroma_db"))
 COLLECTION_NAME = "hr_policies"
@@ -9,9 +13,11 @@ COLLECTION_NAME = "hr_policies"
 _client = None
 
 
-def get_client() -> chromadb.ClientAPI:
+def get_client():
     global _client
     if _client is None:
+        import chromadb  # lazy: optional dependency, only needed for the AI assistant
+
         _client = chromadb.PersistentClient(path=os.path.abspath(CHROMA_DIR))
     return _client
 
