@@ -126,23 +126,47 @@ export function DonutChart({ data }: { data: { label: string; value: number }[] 
   );
 }
 
+function AttritionTooltip({ active, payload, label }: any) {
+  if (!active || !payload?.length) return null;
+  const regr = payload.find((p: any) => p.dataKey === "regrettable")?.value ?? 0;
+  const nonReg = payload.find((p: any) => p.dataKey === "non_regrettable")?.value ?? 0;
+  const total = regr + nonReg;
+  const interp =
+    total === 0
+      ? "No exits recorded."
+      : regr >= nonReg
+        ? "Mostly regrettable — attention warranted; this is talent you meant to keep."
+        : "Mostly non-regrettable — healthier churn (performance/restructuring).";
+  return (
+    <div className="max-w-[220px] rounded-lg border bg-card px-3 py-2 text-xs shadow-md">
+      <div className="mb-1 font-semibold">{label}</div>
+      <div className="space-y-0.5 text-muted-foreground">
+        <div>Regrettable: <span className="font-medium text-foreground">{regr}</span></div>
+        <div>Non-regrettable: <span className="font-medium text-foreground">{nonReg}</span></div>
+      </div>
+      <div className="mt-1.5 border-t pt-1.5 text-[11px] leading-snug text-muted-foreground">{interp}</div>
+    </div>
+  );
+}
+
 export function AttritionChart({
   data,
+  onSelect,
 }: {
   data: { business_unit: string; regrettable: number; non_regrettable: number }[];
+  onSelect?: (label: string) => void;
 }) {
   const t = useChartTheme();
-  const tt = useTooltipStyle();
   return (
     <ResponsiveContainer width="100%" height={280}>
       <BarChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke={t.grid} vertical={false} />
         <XAxis dataKey="business_unit" tick={{ fill: t.axis, fontSize: 10 }} tickLine={false} axisLine={false} interval={0} angle={-18} textAnchor="end" height={70} />
         <YAxis tick={{ fill: t.axis, fontSize: AXIS_FONT }} tickLine={false} axisLine={false} />
-        <Tooltip {...tt} cursor={{ fill: t.grid, opacity: 0.3 }} />
+        <Tooltip content={<AttritionTooltip />} cursor={{ fill: t.grid, opacity: 0.3 }} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
-        <Bar dataKey="regrettable" name="Regrettable" stackId="a" fill={t.series[4]} radius={[0, 0, 0, 0]} />
-        <Bar dataKey="non_regrettable" name="Non-regrettable" stackId="a" fill={t.series[1]} radius={[4, 4, 0, 0]} />
+        <Bar dataKey="regrettable" name="Regrettable" stackId="a" fill={t.series[4]} cursor={onSelect ? "pointer" : undefined} onClick={(d: any) => onSelect?.(d.business_unit)} />
+        <Bar dataKey="non_regrettable" name="Non-regrettable" stackId="a" fill={t.series[1]} radius={[4, 4, 0, 0]} cursor={onSelect ? "pointer" : undefined} onClick={(d: any) => onSelect?.(d.business_unit)} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -178,7 +202,14 @@ function DistributionTooltip({ active, payload }: any) {
           <div>Open roles: <span className="font-medium text-foreground">{d.open_roles}</span></div>
         )}
       </div>
-      <div className="mt-1.5 text-[10px] text-muted-foreground/70">Click to drill down</div>
+      {d.approved !== undefined && (
+        <div className="mt-1.5 border-t pt-1.5 text-[11px] leading-snug text-muted-foreground">
+          {d.gap && d.gap > 0
+            ? `${Math.round((d.current / d.approved) * 100)}% of approved filled — understaffed by ${d.gap}.`
+            : "At or above approved headcount."}
+        </div>
+      )}
+      <div className="mt-1 text-[10px] text-muted-foreground/70">Click to drill down / cross-filter</div>
     </div>
   );
 }

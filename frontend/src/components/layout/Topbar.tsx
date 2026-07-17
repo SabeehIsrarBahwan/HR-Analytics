@@ -1,4 +1,4 @@
-import { Moon, Sun, ShieldCheck, User } from "lucide-react";
+import { Moon, Sun, ShieldCheck, User, Lock } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useSession } from "@/hooks/useSession";
@@ -11,7 +11,15 @@ const PAGE_TITLES: Record<string, string> = {
   audit: "Governance & Audit",
   future: "Future Capabilities",
   architecture: "Production Architecture",
-  settings: "Settings",
+};
+
+const PAGE_SUBTITLES: Record<string, string> = {
+  dashboard: "Governed workforce analytics · FY26 Q2",
+  audit: "Role-based access & report-access audit",
+  architecture: "From governed data platform to consumption",
+  future: "Phased roadmap on the governed foundation",
+  copilot: "Developer preview · built on the governed layer",
+  policies: "Developer preview · policy knowledge base",
 };
 
 const ROLE_LABELS: Record<string, string> = {
@@ -25,19 +33,20 @@ const ROLE_LABELS: Record<string, string> = {
 const PRIVILEGED = new Set(["executive", "hr", "hr_admin", "manager"]);
 
 export function Topbar({ page }: { page: string }) {
-  const { employees, current, setCurrentId, provider } = useSession();
+  const { employees, current, setCurrentId } = useSession();
   const { theme, toggleTheme } = useTheme();
 
   return (
     <header className="flex items-center justify-between h-16 shrink-0 border-b bg-card/60 backdrop-blur px-6">
       <div>
-        <h1 className="text-lg font-semibold">{PAGE_TITLES[page] ?? "Helixa"}</h1>
-        <p className="text-xs text-muted-foreground">Helixa Biosciences · FY2026</p>
+        <h1 className="text-lg font-semibold tracking-tight">{PAGE_TITLES[page] ?? "Helixa"}</h1>
+        <p className="text-xs text-muted-foreground">{PAGE_SUBTITLES[page] ?? "Helixa Biosciences"}</p>
       </div>
 
       <div className="flex items-center gap-3">
-        <Badge variant="secondary" className="hidden sm:flex">
-          Provider: {provider}
+        <Badge variant="secondary" className="hidden gap-1 sm:flex" title="Access is enforced server-side by role">
+          <Lock className="h-3 w-3" />
+          Governance enforced
         </Badge>
 
         <div className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-1.5">

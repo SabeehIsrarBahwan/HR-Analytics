@@ -1,6 +1,7 @@
 import { ArrowUp, ArrowDown, Minus, Info, Users, Briefcase, LogOut, PieChart, Wallet } from "lucide-react";
 import { Card, CardContent } from "@/components/ui/card";
 import { cn, formatNumber } from "@/lib/utils";
+import { METRIC_COPY } from "@/lib/metricCopy";
 import type { DashboardData, KpiMetric, MetricKey } from "@/types";
 
 interface CardDef {
@@ -47,11 +48,16 @@ export function ExecSummaryCards({
   const cards = CARDS.filter((c) => !c.requires || data.permissions[c.requires]);
   return (
     <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-5 gap-4">
-      {cards.map(({ key, label, icon: Icon, fmt }) => {
+      {cards.map(({ key, label, icon: Icon, fmt }, i) => {
         const m = data.kpis[key];
         if (!m) return null;
         return (
-          <Card key={key} className="group relative cursor-pointer transition-shadow hover:shadow-md" onClick={() => onExplain(key)}>
+          <Card
+            key={key}
+            onClick={() => onExplain(key)}
+            style={{ animationDelay: `${i * 40}ms` }}
+            className="group relative cursor-pointer animate-fade-in-up overflow-visible transition-all duration-200 hover:-translate-y-0.5 hover:shadow-md"
+          >
             <CardContent className="p-4">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-medium text-muted-foreground">{label}</span>
@@ -63,6 +69,13 @@ export function ExecSummaryCards({
                 <span className="text-[11px] text-muted-foreground">vs {previousPeriod}</span>
               </div>
               <Info className="absolute right-3 bottom-3 h-3.5 w-3.5 text-muted-foreground/0 transition-colors group-hover:text-muted-foreground/60" />
+
+              {/* Contextual business explanation on hover */}
+              <div className="pointer-events-none absolute left-0 top-full z-30 mt-2 w-64 translate-y-1 rounded-lg border bg-card p-3 text-xs leading-snug text-muted-foreground opacity-0 shadow-lg transition-all duration-150 group-hover:translate-y-0 group-hover:opacity-100">
+                <span className="font-medium text-foreground">{label}. </span>
+                {METRIC_COPY[key]?.short}
+                <span className="mt-1.5 block text-[11px] text-primary">Click for full detail →</span>
+              </div>
             </CardContent>
           </Card>
         );

@@ -1,65 +1,96 @@
 import {
+  CheckCircle2,
+  Circle,
+  BarChart3,
+  MousePointerClick,
+  ShieldCheck,
+  ScrollText,
   MessageSquareText,
+  Database,
+  Search,
   FileText,
   TrendingUp,
-  BookOpen,
+  GitBranch,
   Workflow,
-  ShieldCheck,
+  CalendarCheck,
+  CheckSquare,
   Sparkles,
   ArrowRight,
 } from "lucide-react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 
-const CAPABILITIES = [
+type Status = "shipped" | "preview" | "planned";
+
+interface Capability {
+  icon: typeof BarChart3;
+  title: string;
+  detail: string;
+  status?: Status;
+}
+
+interface Phase {
+  no: number;
+  title: string;
+  timeframe: string;
+  theme: string;
+  state: "done" | "next" | "later";
+  capabilities: Capability[];
+}
+
+const PHASES: Phase[] = [
   {
-    icon: MessageSquareText,
-    title: "Natural-language analytics over governed data",
-    status: "Prototype available",
-    detail:
-      "Ask questions in plain English and get answers computed from the same governed metrics the dashboard uses — never raw tables. The AI Assistant preview already does this via server-side analytics tools, so numbers stay consistent and access stays governed.",
+    no: 1,
+    title: "Governed Analytics Platform",
+    timeframe: "Available today",
+    theme: "Replace legacy BI with a governed, interactive React platform.",
+    state: "done",
+    capabilities: [
+      { icon: BarChart3, title: "Workforce Analytics", detail: "Headcount, attrition, vacancy, budget and pipeline over one governed fact table.", status: "shipped" },
+      { icon: MousePointerClick, title: "Interactive Dashboards", detail: "Drill-down, cross-filter, explain-this-metric, and period comparison — beyond static BI.", status: "shipped" },
+      { icon: ShieldCheck, title: "Governance & RBAC", detail: "Role-specific dashboards and data scope enforced server-side, not in the UI.", status: "shipped" },
+      { icon: ScrollText, title: "Audit", detail: "Report-access trail: who viewed which report, at what scope and with which filters.", status: "shipped" },
+    ],
   },
   {
-    icon: FileText,
-    title: "AI-generated executive summaries",
-    status: "Roadmap",
-    detail:
-      "Auto-draft the narrative that today is rule-based: 'Headcount up 5.5% QoQ; Commercial attrition remains the key risk.' Generated from the governed metric layer, with the underlying figures always cited.",
+    no: 2,
+    title: "Natural-Language & Assisted Analytics",
+    timeframe: "Once Snowflake is the governed foundation",
+    theme: "Add AI on top of the governed layer — inheriting the same RBAC and audit.",
+    state: "next",
+    capabilities: [
+      { icon: MessageSquareText, title: "Natural Language Analytics", detail: "Ask questions in plain English; answers computed from governed metrics, never raw tables.", status: "preview" },
+      { icon: Database, title: "Cortex Analyst", detail: "Snowflake's managed NL→SQL over a semantic model — the production engine for NL analytics.", status: "planned" },
+      { icon: Search, title: "Cortex Search", detail: "Managed retrieval for policy/document search (the production form of our RAG preview).", status: "preview" },
+      { icon: FileText, title: "Executive Summaries", detail: "Auto-drafted narratives of the metrics, always citing the underlying governed figures.", status: "planned" },
+    ],
   },
   {
-    icon: TrendingUp,
-    title: "Forecasting & scenario planning",
-    status: "Roadmap",
-    detail:
-      "Model 'what if we accelerate Clinical hiring by 20%?' against budget and attrition assumptions. Projections run on the same fact table, keeping scenarios reconcilable with actuals.",
-  },
-  {
-    icon: BookOpen,
-    title: "HR policy assistant (RAG)",
-    status: "Prototype available",
-    detail:
-      "Grounded answers to policy questions (leave, benefits, conduct, WFH) with citations and a confidence signal. Retrieval is RBAC-filtered so restricted documents are never surfaced to the wrong role.",
-  },
-  {
-    icon: Workflow,
-    title: "Workflow automation",
-    status: "Roadmap",
-    detail:
-      "Leave requests, approvals, and onboarding steps driven through the assistant with server-side authorization — the model proposes actions, the platform authorizes and executes them.",
-  },
-  {
-    icon: ShieldCheck,
-    title: "Guardrails, RBAC, audit & provider abstraction",
-    status: "Built today",
-    detail:
-      "The trust foundation is already in place: pre-model guardrails, role-based access enforced server-side, full audit logging, and a provider-agnostic LLM layer. AI features light up on top of this — not around it.",
+    no: 3,
+    title: "Predictive & Agentic Workflows",
+    timeframe: "As the platform matures",
+    theme: "Move from describing the workforce to planning and acting on it.",
+    state: "later",
+    capabilities: [
+      { icon: TrendingUp, title: "Forecasting", detail: "Project headcount, attrition and cost forward on the same governed data.", status: "planned" },
+      { icon: GitBranch, title: "Scenario Planning", detail: "Model 'what if we accelerate hiring 20%?' against budget and attrition assumptions.", status: "planned" },
+      { icon: Workflow, title: "Agentic HR Workflows", detail: "The assistant proposes actions; the platform authorizes and executes them server-side.", status: "planned" },
+      { icon: CalendarCheck, title: "Leave Automation", detail: "Leave requests handled conversationally with server-side authorization.", status: "planned" },
+      { icon: CheckSquare, title: "Approvals", detail: "Routed approvals with full audit — governance carried through every step.", status: "planned" },
+    ],
   },
 ];
 
-const STATUS_VARIANT: Record<string, "success" | "default" | "secondary"> = {
-  "Built today": "success",
-  "Prototype available": "default",
-  Roadmap: "secondary",
+const STATUS_META: Record<Status, { label: string; variant: "success" | "default" | "secondary" }> = {
+  shipped: { label: "Shipped", variant: "success" },
+  preview: { label: "Preview", variant: "default" },
+  planned: { label: "Planned", variant: "secondary" },
+};
+
+const STATE_META: Record<Phase["state"], { label: string; icon: typeof CheckCircle2; tone: string }> = {
+  done: { label: "Delivered", icon: CheckCircle2, tone: "text-success" },
+  next: { label: "Next", icon: Circle, tone: "text-primary" },
+  later: { label: "Later", icon: Circle, tone: "text-muted-foreground" },
 };
 
 export function FutureCapabilitiesPage() {
@@ -72,65 +103,81 @@ export function FutureCapabilitiesPage() {
               <Sparkles className="h-5 w-5 text-primary" />
             </div>
             <div>
-              <h2 className="text-lg font-semibold">AI is the roadmap, not the product — yet</h2>
+              <h2 className="text-lg font-semibold">A phased roadmap on a governed foundation</h2>
               <p className="mt-1 text-sm leading-relaxed text-muted-foreground">
-                Helixa is an analytics platform first: a governed single source of truth for workforce data with an
-                interactive dashboard that replaces legacy BI reports. The capabilities below are built on top of that
-                same governed foundation, and can be switched on incrementally as the organization is ready — without
-                re-plumbing data access or security.
+                The platform delivers value as a governed analytics product today. AI is introduced incrementally in
+                later phases — each capability plugs into the same governed data, RBAC, and audit already in place, so
+                the organization can turn on AI when it's ready without re-plumbing security.
               </p>
             </div>
           </CardContent>
         </Card>
 
-        <div className="grid gap-4 md:grid-cols-2">
-          {CAPABILITIES.map((c) => {
-            const Icon = c.icon;
+        <div className="space-y-6">
+          {PHASES.map((phase) => {
+            const StateIcon = STATE_META[phase.state].icon;
             return (
-              <Card key={c.title}>
-                <CardHeader className="flex-row items-start gap-3 space-y-0">
-                  <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
-                    <Icon className="h-4 w-4 text-primary" />
+              <div key={phase.no}>
+                <div className="mb-3 flex flex-wrap items-center gap-3">
+                  <div className="flex h-8 w-8 items-center justify-center rounded-full bg-primary text-sm font-bold text-primary-foreground">
+                    {phase.no}
                   </div>
-                  <div className="flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <CardTitle className="text-base">{c.title}</CardTitle>
+                  <div>
+                    <div className="flex items-center gap-2">
+                      <h3 className="text-base font-semibold">Phase {phase.no} — {phase.title}</h3>
+                      <span className={"inline-flex items-center gap-1 text-xs font-medium " + STATE_META[phase.state].tone}>
+                        <StateIcon className="h-3.5 w-3.5" />
+                        {STATE_META[phase.state].label}
+                      </span>
                     </div>
-                    <Badge variant={STATUS_VARIANT[c.status]} className="mt-1.5">
-                      {c.status}
-                    </Badge>
+                    <div className="text-xs text-muted-foreground">{phase.timeframe} · {phase.theme}</div>
                   </div>
-                </CardHeader>
-                <CardContent>
-                  <p className="text-sm leading-relaxed text-muted-foreground">{c.detail}</p>
-                </CardContent>
-              </Card>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  {phase.capabilities.map((c) => {
+                    const Icon = c.icon;
+                    const st = c.status ? STATUS_META[c.status] : null;
+                    return (
+                      <Card key={c.title} className={phase.state === "done" ? "" : "border-dashed"}>
+                        <CardContent className="flex items-start gap-3 p-4">
+                          <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-muted">
+                            <Icon className="h-4 w-4 text-primary" />
+                          </div>
+                          <div className="flex-1">
+                            <div className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-medium">{c.title}</span>
+                              {st && <Badge variant={st.variant}>{st.label}</Badge>}
+                            </div>
+                            <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{c.detail}</p>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    );
+                  })}
+                </div>
+              </div>
             );
           })}
         </div>
 
         <Card>
-          <CardHeader>
-            <CardTitle className="text-base">Provider abstraction: OpenAI or Anthropic, minimal change</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+          <CardContent className="space-y-4 p-5">
+            <div className="text-sm font-semibold">Model-provider flexibility (OpenAI or Anthropic)</div>
             <p className="text-sm leading-relaxed text-muted-foreground">
-              Every AI capability sits behind a single provider-agnostic interface. The live preview runs on OpenAI
-              (API availability), and a complete Anthropic/Claude adapter ships alongside it — production-ready and
-              inactive until an Anthropic key is supplied. Switching is a one-line environment variable; no feature code
-              changes.
+              Every AI capability sits behind one provider-agnostic interface. The preview runs on OpenAI; a complete
+              Anthropic/Claude adapter ships alongside it, production-ready and inactive until a key is supplied.
+              Switching is a one-line environment variable — governance, guardrails, and audit apply identically either
+              way. Claude is also available natively inside Snowflake Cortex, keeping data within the Snowflake
+              perimeter.
             </p>
             <div className="flex flex-wrap items-center gap-3 rounded-lg border bg-muted/40 p-4 text-sm">
-              <Badge variant="success">OpenAI · active</Badge>
+              <Badge variant="success">OpenAI · active in preview</Badge>
               <ArrowRight className="h-4 w-4 text-muted-foreground" />
               <code className="rounded bg-background px-2 py-1 text-xs">LLM_PROVIDER=anthropic</code>
               <ArrowRight className="h-4 w-4 text-muted-foreground" />
-              <Badge variant="outline">Anthropic / Claude · ready, inactive</Badge>
+              <Badge variant="outline">Anthropic / Claude · ready</Badge>
             </div>
-            <p className="text-xs text-muted-foreground/70">
-              The abstraction means model choice is a deployment decision, not an architectural one — governance,
-              guardrails, and audit apply identically regardless of provider.
-            </p>
           </CardContent>
         </Card>
       </div>

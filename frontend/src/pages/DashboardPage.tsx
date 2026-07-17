@@ -10,6 +10,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { ChartCard } from "@/components/dashboard/ChartCard";
 import { ExecSummaryCards } from "@/components/dashboard/ExecSummaryCards";
 import { FilterBar } from "@/components/dashboard/FilterBar";
+import { GovernanceNotice } from "@/components/dashboard/GovernanceNotice";
 import { HealthGauge } from "@/components/dashboard/HealthGauge";
 import { RecommendationsPanel } from "@/components/dashboard/RecommendationsPanel";
 import { PeriodComparison } from "@/components/dashboard/PeriodComparison";
@@ -87,13 +88,21 @@ export function DashboardPage() {
 
   if (!config || !data) {
     return (
-      <div className="p-6 space-y-4">
-        <Skeleton className="h-11" />
-        <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
-          {Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-24" />)}
+      <div className="p-6 space-y-6">
+        <Skeleton className="h-11 w-full" />
+        <Skeleton className="h-9 w-full" />
+        <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <Skeleton key={i} className="h-[104px]" />
+          ))}
         </div>
-        <div className="grid lg:grid-cols-3 gap-4">
-          {Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-64" />)}
+        <div className="grid gap-6 lg:grid-cols-3">
+          <Skeleton className="h-72" />
+          <Skeleton className="h-72 lg:col-span-2" />
+        </div>
+        <div className="grid gap-6 lg:grid-cols-2">
+          <Skeleton className="h-80" />
+          <Skeleton className="h-80" />
         </div>
       </div>
     );
@@ -108,6 +117,8 @@ export function DashboardPage() {
   return (
     <div className="p-6 space-y-6">
       <FilterBar config={config} filters={filters} onSet={setFilter} onClear={clearFilters} />
+
+      <GovernanceNotice config={config} data={data} />
 
       <ExecSummaryCards data={data} previousPeriod={config.previous_period} onExplain={setExplain} />
 
@@ -157,13 +168,18 @@ export function DashboardPage() {
         </ChartCard>
 
         {perms.attrition && data.attrition ? (
-          <ChartCard title="Attrition by Business Unit" description="Regrettable vs non-regrettable (YTD)">
+          <ChartCard title="Attrition by Business Unit" description="Regrettable vs non-regrettable (YTD) · click to cross-filter">
             <AttritionChart
               data={data.attrition.by_business_unit.map((b) => ({
                 business_unit: b.label,
                 regrettable: b.regrettable,
                 non_regrettable: b.non_regrettable,
               }))}
+              onSelect={
+                drilldownDims.includes("business_unit") && !filters.business_unit
+                  ? (label) => setFilter("business_unit", label)
+                  : undefined
+              }
             />
           </ChartCard>
         ) : (
@@ -207,7 +223,13 @@ export function DashboardPage() {
       )}
 
       {explain && (
-        <ExplainPanel metric={explain} filters={filters} onClose={() => setExplain(null)} />
+        <ExplainPanel
+          metric={explain}
+          filters={filters}
+          trend={data.kpis[explain]}
+          recommendations={data.recommendations ?? []}
+          onClose={() => setExplain(null)}
+        />
       )}
     </div>
   );

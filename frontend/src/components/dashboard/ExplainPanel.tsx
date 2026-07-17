@@ -1,23 +1,31 @@
 import { useEffect, useState } from "react";
-import { X, Calculator, ListTree, GitCompareArrows } from "lucide-react";
+import { X, Calculator, ListTree, GitCompareArrows, Lightbulb, Target, ArrowUp, ArrowDown, Minus } from "lucide-react";
 import { api } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
-import type { Filters, MetricExplanation } from "@/types";
+import { METRIC_COPY } from "@/lib/metricCopy";
+import type { Filters, KpiMetric, MetricExplanation, MetricKey, Recommendation } from "@/types";
 import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
 import { Skeleton } from "@/components/ui/skeleton";
 
 export function ExplainPanel({
   metric,
   filters,
+  trend,
+  recommendations = [],
   onClose,
 }: {
   metric: string;
   filters: Filters;
+  trend?: KpiMetric;
+  recommendations?: Recommendation[];
   onClose: () => void;
 }) {
   const { current } = useSession();
   const [data, setData] = useState<MetricExplanation | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const copy = METRIC_COPY[metric as MetricKey];
+  const relatedRecs = recommendations.filter((r) => r.metric === metric);
 
   useEffect(() => {
     if (!current) return;
@@ -58,7 +66,27 @@ export function ExplainPanel({
                 </div>
               </div>
 
-              <p className="text-sm leading-relaxed">{data.definition}</p>
+              <div>
+                <div className="mb-1 text-xs font-semibold uppercase tracking-wide text-muted-foreground">What it means</div>
+                <p className="text-sm leading-relaxed">{data.definition}</p>
+              </div>
+
+              {trend && (
+                <Section icon={Target} title="Current trend">
+                  <div className="flex items-center gap-2">
+                    <TrendBadge m={trend} />
+                    <span className="text-sm text-muted-foreground">
+                      {trend.value} now vs {trend.previous} in {data.comparison?.previous_period ?? "the prior period"}
+                    </span>
+                  </div>
+                </Section>
+              )}
+
+              {copy?.whyItMatters && (
+                <Section icon={Lightbulb} title="Why it matters">
+                  <p className="text-sm leading-relaxed text-muted-foreground">{copy.whyItMatters}</p>
+                </Section>
+              )}
 
               <Section icon={Calculator} title="How it's calculated">
                 <code className="block rounded-md bg-muted px-3 py-2 text-xs">{data.formula}</code>
@@ -109,11 +137,44 @@ export function ExplainPanel({
                   </div>
                 </Section>
               )}
+
+              {relatedRecs.length > 0 && (
+                <Section icon={Lightbulb} title="Business recommendations">
+                  <div className="space-y-2">
+                    {relatedRecs.map((r, i) => (
+                      <div key={i} className="rounded-lg border bg-background/60 p-3">
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium">{r.title}</span>
+                          <Badge
+                            variant={r.severity === "high" ? "destructive" : r.severity === "medium" ? "warning" : "secondary"}
+                          >
+                            {r.severity}
+                          </Badge>
+                        </div>
+                        <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{r.detail}</p>
+                      </div>
+                    ))}
+                    <p className="text-[11px] text-muted-foreground/70">Rule-based, derived from the current selection.</p>
+                  </div>
+                </Section>
+              )}
             </div>
           )}
         </div>
       </aside>
     </>
+  );
+}
+
+function TrendBadge({ m }: { m: KpiMetric }) {
+  const Icon = m.trend === "flat" ? Minus : m.value >= m.previous ? ArrowUp : ArrowDown;
+  const tone =
+    m.trend === "improving" ? "success" : m.trend === "worsening" ? "destructive" : "secondary";
+  return (
+    <Badge variant={tone as "success" | "destructive" | "secondary"} className="gap-0.5">
+      <Icon className="h-3 w-3" />
+      {Math.abs(m.change_pct)}% {m.trend}
+    </Badge>
   );
 }
 

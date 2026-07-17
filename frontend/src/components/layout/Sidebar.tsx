@@ -6,8 +6,10 @@ import {
   Sparkles,
   FileText,
   FlaskConical,
+  FlaskRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { SHOW_AI_PREVIEW } from "@/lib/featureFlags";
 
 export type PageKey =
   | "dashboard"
@@ -24,16 +26,16 @@ interface NavItem {
   badge?: string;
 }
 
-// Analytics platform is the product; AI is presented as a future-ready
-// capability in its own labelled group.
+// The four primary analytics experiences — the product.
 const PRIMARY: NavItem[] = [
   { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { key: "audit", label: "Governance & Audit", icon: ShieldCheck },
-  { key: "future", label: "Future Capabilities", icon: Rocket },
   { key: "architecture", label: "Architecture", icon: Network },
+  { key: "future", label: "Future Capabilities", icon: Rocket },
 ];
 
-const FUTURE_READY: NavItem[] = [
+// AI is an optional developer preview, not part of the primary flow.
+const PREVIEW: NavItem[] = [
   { key: "copilot", label: "AI Assistant", icon: Sparkles, badge: "Preview" },
   { key: "policies", label: "HR Policies", icon: FileText },
 ];
@@ -42,26 +44,30 @@ function NavButton({
   item,
   active,
   onNavigate,
+  muted,
 }: {
   item: NavItem;
   active: PageKey;
   onNavigate: (k: PageKey) => void;
+  muted?: boolean;
 }) {
   const Icon = item.icon;
   return (
     <button
       onClick={() => onNavigate(item.key)}
       className={cn(
-        "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors",
+        "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150",
         active === item.key
           ? "bg-accent text-accent-foreground"
-          : "text-muted-foreground hover:bg-muted hover:text-foreground",
+          : muted
+            ? "text-muted-foreground/70 hover:bg-muted hover:text-foreground"
+            : "text-muted-foreground hover:bg-muted hover:text-foreground",
       )}
     >
       <Icon className="h-4 w-4" />
       <span className="flex-1 text-left">{item.label}</span>
       {item.badge && (
-        <span className="rounded-full bg-primary/10 px-1.5 py-0.5 text-[10px] font-semibold text-primary">
+        <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
           {item.badge}
         </span>
       )}
@@ -87,17 +93,22 @@ export function Sidebar({ active, onNavigate }: { active: PageKey; onNavigate: (
           <NavButton key={item.key} item={item} active={active} onNavigate={onNavigate} />
         ))}
 
-        <div className="px-3 pb-1 pt-4 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/70">
-          Future-ready
-        </div>
-        {FUTURE_READY.map((item) => (
-          <NavButton key={item.key} item={item} active={active} onNavigate={onNavigate} />
-        ))}
+        {SHOW_AI_PREVIEW && (
+          <>
+            <div className="flex items-center gap-1.5 px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/60">
+              <FlaskRound className="h-3 w-3" />
+              Developer Preview
+            </div>
+            {PREVIEW.map((item) => (
+              <NavButton key={item.key} item={item} active={active} onNavigate={onNavigate} muted />
+            ))}
+          </>
+        )}
       </nav>
 
       <div className="border-t p-4">
         <div className="rounded-md bg-muted px-3 py-2.5 text-xs text-muted-foreground">
-          Analytics platform · AI capabilities on the roadmap
+          Governed workforce analytics · AI on the roadmap
         </div>
       </div>
     </aside>
