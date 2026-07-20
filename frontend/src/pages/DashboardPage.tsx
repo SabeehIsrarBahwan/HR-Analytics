@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Lock, UserRound } from "lucide-react";
+import { Lock } from "lucide-react";
 import { api } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import { formatCurrency } from "@/lib/utils";
@@ -12,6 +12,7 @@ import { ExecSummaryCards } from "@/components/dashboard/ExecSummaryCards";
 import { FilterBar } from "@/components/dashboard/FilterBar";
 import { GovernanceNotice } from "@/components/dashboard/GovernanceNotice";
 import { OpenVacanciesCard } from "@/components/dashboard/OpenVacanciesCard";
+import { HierarchySelector } from "@/components/dashboard/HierarchySelector";
 import { HealthGauge } from "@/components/dashboard/HealthGauge";
 import { RecommendationsPanel } from "@/components/dashboard/RecommendationsPanel";
 import { PeriodComparison } from "@/components/dashboard/PeriodComparison";
@@ -30,14 +31,6 @@ const DIM_TITLE: Record<string, string> = {
   country: "Country",
   business_unit: "Business Unit",
   team: "Team",
-};
-
-const ROLE_LABEL: Record<string, string> = {
-  executive: "Executive",
-  hr: "HR",
-  manager: "Manager",
-  hr_admin: "HR Admin",
-  employee: "Employee",
 };
 
 export function DashboardPage() {
@@ -87,6 +80,15 @@ export function DashboardPage() {
 
   const clearFilters = useCallback(() => setFilters({}), []);
 
+  // Apply an org-hierarchy node's scope as the dashboard filter (business unit
+  // and/or team). Country isn't part of the org tree, so it's cleared.
+  const applyScope = useCallback((scope: { business_unit?: string; team?: string }) => {
+    const next: Filters = {};
+    if (scope.business_unit) next.business_unit = scope.business_unit;
+    if (scope.team) next.team = scope.team;
+    setFilters(next);
+  }, []);
+
   // The next dimension the user can drill into (first unset dim in order).
   const activeDrillDim = useMemo(
     () => drilldownDims.find((d) => !filters[d]),
@@ -130,20 +132,7 @@ export function DashboardPage() {
         filters={filters}
         onSet={setFilter}
         onClear={clearFilters}
-        leading={
-          <div
-            className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-1.5"
-            title="Signed-in user (placeholder — driven by SSO/login in production)"
-          >
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10">
-              <UserRound className="h-3.5 w-3.5 text-primary" />
-            </span>
-            <span className="text-sm font-medium leading-tight">{current?.name ?? "—"}</span>
-            {current && (
-              <span className="text-[11px] text-muted-foreground">{ROLE_LABEL[current.role] ?? current.role}</span>
-            )}
-          </div>
-        }
+        leading={<HierarchySelector filters={filters} onApply={applyScope} />}
       />
 
       <GovernanceNotice config={config} data={data} />

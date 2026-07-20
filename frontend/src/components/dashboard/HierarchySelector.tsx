@@ -1,18 +1,27 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { Network, Search, ChevronRight, Building2, Users, Check } from "lucide-react";
+import { Search, ChevronRight, ChevronDown, Building2, Users, Check, UserRound } from "lucide-react";
 import { api } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import { cn } from "@/lib/utils";
 import type { Filters, OrgNode } from "@/types";
-import { Button } from "@/components/ui/button";
 
 /**
- * "Select Hierarchy" — pick a leader in the reporting tree to scope the whole
- * dashboard to their organization. Selecting a node applies its scope
- * ({business_unit?, team?}) as the dashboard filter, reusing the same governed
- * aggregation. The tree the user sees is already role-scoped by the server
- * (Executive/HR: full org; Manager: own branch; employees: not eligible).
+ * Signed-in user chip that doubles as the org-hierarchy picker. Clicking the
+ * chip opens the reporting tree; selecting a node scopes the whole dashboard to
+ * that leader's organization (applies its {business_unit?, team?} as the filter,
+ * reusing the governed aggregation). The tree is role-scoped server-side
+ * (Executive/HR: full org; Manager: own branch; employees: no tree — the chip
+ * is then a static identity label). In production the identity comes from
+ * actual SSO/login.
  */
+const ROLE_LABEL: Record<string, string> = {
+  executive: "Executive",
+  hr: "HR",
+  manager: "Manager",
+  hr_admin: "HR Admin",
+  employee: "Employee",
+};
+
 export function HierarchySelector({
   filters,
   onApply,
@@ -34,7 +43,6 @@ export function HierarchySelector({
       .hierarchy(current.employee_id, current.role)
       .then((res) => {
         setRoot(res.eligible ? res.root : null);
-        // Expand the root + its immediate children by default.
         if (res.root) {
           setExpanded(new Set([res.root.id, ...res.root.children.map((c) => c.id)]));
         }
@@ -59,7 +67,6 @@ export function HierarchySelector({
     setOpen(false);
   }
 
-  // Filter the tree by search query (keep a node if it or any descendant matches).
   const filteredRoot = useMemo(() => {
     if (!root) return null;
     const q = query.trim().toLowerCase();
@@ -73,20 +80,36 @@ export function HierarchySelector({
     return prune(root);
   }, [root, query]);
 
-  // When searching, auto-expand everything so matches are visible.
   const effectiveExpanded = query.trim() ? null : expanded;
-
-  if (!root) return null; // not eligible / not loaded
+  const eligible = !!root;
+  const roleLabel = ROLE_LABEL[current?.role ?? ""] ?? current?.role ?? "";
 
   return (
     <div className="relative" ref={ref}>
-      <Button variant="outline" size="sm" onClick={() => setOpen((o) => !o)} className="gap-2">
-        <Network className="h-4 w-4" />
-        Select Hierarchy
-      </Button>
+      {/* Signed-in user chip — also the trigger for the org hierarchy */}
+      <button
+        onClick={() => eligible && setOpen((o) => !o)}
+        className={cn(
+          "flex items-center gap-2 rounded-md border bg-background px-2.5 py-1.5 transition-colors",
+          eligible ? "cursor-pointer hover:bg-muted" : "cursor-default",
+        )}
+        title={eligible ? "View your organization hierarchy" : "Signed-in user"}
+      >
+        <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10">
+          <UserRound className="h-3.5 w-3.5 text-primary" />
+        </span>
+        <span className="text-sm font-medium leading-tight">{current?.name ?? "—"}</span>
+        {current && <span className="text-[11px] text-muted-foreground">{roleLabel}</span>}
+        {eligible && (
+          <ChevronDown className={cn("h-3.5 w-3.5 text-muted-foreground transition-transform", open && "rotate-180")} />
+        )}
+      </button>
 
-      {open && (
+      {open && eligible && (
         <div className="absolute left-0 z-50 mt-2 w-80 animate-fade-in rounded-lg border bg-card shadow-xl">
+          <div className="border-b px-3 py-2 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/80">
+            Organization hierarchy
+          </div>
           <div className="border-b p-2">
             <div className="flex items-center gap-2 rounded-md border bg-background px-2">
               <Search className="h-3.5 w-3.5 text-muted-foreground" />
@@ -150,7 +173,7 @@ function TreeNode({
 }: {
   node: OrgNode;
   depth: number;
-  expanded: Set<string> | null; // null => expand all (search mode)
+  expanded: Set<string> | null;
   toggle: (id: string) => void;
   isActive: (n: OrgNode) => boolean;
   onSelect: (n: OrgNode) => void;
