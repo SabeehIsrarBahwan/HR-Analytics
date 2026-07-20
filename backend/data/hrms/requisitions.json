@@ -1,0 +1,30 @@
+{
+  "open_requisitions": [
+    {
+      "id": "REQ-2041",
+      "title": "Senior Scientist",
+      "business_unit": "Clinical Development",
+      "team": "Clinical Operations",
+      "country": "United States",
+      "grade": "G3 - Senior Scientist",
+      "priority": "High",
+      "posted_date": "2026-06-28",
+      "hiring_manager": "Daniel Okoye",
+      "status": "open",
+      "is_new": true
+    },
+    {
+      "id": "REQ-2042",
+      "title": "Director, Genomics",
+      "business_unit": "Research & Discovery",
+      "team": "Genomics",
+      "country": "United States",
+      "grade": "G5 - Director",
+      "priority": "High",
+      "posted_date": "2026-06-30",
+      "hiring_manager": "Nadia Fischer",
+      "status": "open",
+      "is_new": true
+    }
+  ]
+}

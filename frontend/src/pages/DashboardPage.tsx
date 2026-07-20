@@ -11,6 +11,7 @@ import { ChartCard } from "@/components/dashboard/ChartCard";
 import { ExecSummaryCards } from "@/components/dashboard/ExecSummaryCards";
 import { FilterBar } from "@/components/dashboard/FilterBar";
 import { GovernanceNotice } from "@/components/dashboard/GovernanceNotice";
+import { OpenVacanciesCard } from "@/components/dashboard/OpenVacanciesCard";
 import { HealthGauge } from "@/components/dashboard/HealthGauge";
 import { RecommendationsPanel } from "@/components/dashboard/RecommendationsPanel";
 import { PeriodComparison } from "@/components/dashboard/PeriodComparison";
@@ -121,6 +122,9 @@ export function DashboardPage() {
       <GovernanceNotice config={config} data={data} />
 
       <ExecSummaryCards data={data} previousPeriod={config.previous_period} onExplain={setExplain} />
+
+      {/* Open vacancies — visible only to roles that receive vacancy alerts */}
+      <OpenVacanciesCard />
 
       {/* Health + recommendations + period comparison (governed by role) */}
       <div className="grid gap-6 lg:grid-cols-3">

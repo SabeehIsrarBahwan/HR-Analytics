@@ -21,6 +21,7 @@ from .guardrails import prefilter
 from .llm.factory import get_chat_provider
 from .models.schemas import ChatRequest, ChatResponse
 from .analytics import queries as analytics_queries
+from .analytics import requisitions
 from .auth import governance
 from .rag import retriever
 from .tools import hrms
@@ -411,6 +412,28 @@ def report_access_log(employee_id: str, role: str, limit: int = 200):
     if not perms.can_view_report_audit:
         raise HTTPException(status_code=403, detail="Report-access audit requires an executive or HR role.")
     return audit_db.list_report_access(limit=limit)
+
+
+@app.get("/api/notifications")
+def notifications(employee_id: str, role: str):
+    """Role-scoped vacancy alerts. Senior roles (Executive/HR) receive org-wide
+    open-requisition alerts; a Manager receives only vacancies within their own
+    business unit; regular employees receive none. Enforced server-side — an
+    ineligible role never receives the vacancy list."""
+    session = _session(employee_id, role)
+    perms = governance.for_session(session)
+    result = requisitions.vacancy_notifications(perms)
+    audit_db.log_report_access(
+        audit_db.ReportAccessEntry(
+            employee_id=session.employee_id,
+            role=session.role,
+            report="vacancy.notifications",
+            scope=perms.scope_business_unit,
+            filters={},
+            sensitive=False,
+        )
+    )
+    return result
 
 
 @app.get("/api/policies")

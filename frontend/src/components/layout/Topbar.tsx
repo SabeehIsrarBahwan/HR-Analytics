@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { useSession } from "@/hooks/useSession";
 import { useTheme } from "@/hooks/useTheme";
+import { NotificationBell } from "@/components/layout/NotificationBell";
 
 const PAGE_TITLES: Record<string, string> = {
   dashboard: "Workforce Intelligence",
@@ -35,7 +36,7 @@ export function Topbar({ page }: { page: string }) {
   const { theme, toggleTheme } = useTheme();
 
   return (
-    <header className="flex items-center justify-between h-16 shrink-0 border-b bg-card/60 backdrop-blur px-6">
+    <header className="relative z-40 flex items-center justify-between h-16 shrink-0 border-b bg-card/60 backdrop-blur px-6">
       <div>
         <h1 className="text-lg font-semibold tracking-tight">{PAGE_TITLES[page] ?? "Helixa"}</h1>
         <p className="text-xs text-muted-foreground">{PAGE_SUBTITLES[page] ?? "Helixa Biosciences"}</p>
@@ -65,6 +66,8 @@ export function Topbar({ page }: { page: string }) {
             ))}
           </select>
         </div>
+
+        <NotificationBell />
 
         <Button variant="ghost" size="icon" onClick={toggleTheme} aria-label="Toggle theme">
           {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}

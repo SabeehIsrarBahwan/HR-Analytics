@@ -6,6 +6,7 @@ import type {
   Employee,
   Filters,
   MetricExplanation,
+  NotificationsResponse,
   Policy,
   ReportAccessRow,
   Role,
@@ -52,6 +53,11 @@ export const api = {
   reportAccess: (employeeId: string, role: Role) =>
     getJSON<ReportAccessRow[]>(
       `/api/report-access?employee_id=${encodeURIComponent(employeeId)}&role=${role}`,
+    ),
+
+  notifications: (employeeId: string, role: Role) =>
+    getJSON<NotificationsResponse>(
+      `/api/notifications?employee_id=${encodeURIComponent(employeeId)}&role=${role}`,
     ),
 
   listPolicies: (employeeId: string, role: Role) =>

@@ -245,3 +245,24 @@ export interface Filters {
   business_unit?: string;
   team?: string;
 }
+
+export interface Requisition {
+  id: string;
+  title: string;
+  business_unit: string;
+  team: string;
+  country: string;
+  grade: string;
+  priority: "High" | "Medium" | "Low";
+  posted_date: string;
+  hiring_manager: string;
+  status: string;
+  is_new?: boolean;
+}
+
+export interface NotificationsResponse {
+  eligible: boolean;
+  scope: string | null;
+  count: number;
+  notifications: Requisition[];
+}
