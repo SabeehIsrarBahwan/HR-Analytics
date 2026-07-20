@@ -16,18 +16,19 @@ from ..tools import hrms
 # persona/role selector.
 _CEO_NAME = "Nadia Fischer"
 
-# Generic fictional leader names for nodes that don't map to a known persona.
-# IMPORTANT: this pool must NOT contain any name used as a persona in
-# employees.json (e.g. employees like Deepak Iyer / Priya Nair, or HR/exec
-# personas), otherwise a persona could appear at the wrong level in the tree.
+# Generic, invented leader names for nodes that don't map to a known persona.
+# IMPORTANT: purely fictional placeholders — must not match any real person or
+# any persona in employees.json, otherwise a persona could appear at the wrong
+# level in the tree (there's a runtime guard that strips persona names too).
 _NAMES = [
-    "James Bilotta", "Francesca Durant", "Hugh Brewster", "Lawrence Egan",
-    "Murtaza Cherawala", "Christopher Sullivan", "Venugopal Janga", "Robin Kronick",
-    "Sonia Misra", "Elena Rossi", "Tomás Alvarez", "Wei Chen", "Fatima Noor", "Georg Bauer",
-    "Isabelle Laurent", "Kofi Mensah", "Ananya Iyer", "Lucas Meyer", "Sofia Bianchi", "Omar Haddad",
-    "Yuki Tanaka", "Marta Kowalski", "Neil Patterson", "Grace Okafor", "Diego Fernandez",
-    "Hannah Schmidt", "Rahul Verma", "Chloe Dubois", "Samuel Adeyemi", "Ling Zhao", "Priya Kapoor",
-    "Arjun Malhotra", "Naomi Bello", "Viktor Petrov", "Aisha Rahman",
+    "Aria Bennett", "Marcus Reed", "Lena Vogel", "Tobias Frank", "Amara Okonkwo",
+    "Sophie Laurent", "Nathan Cole", "Ingrid Halvorsen", "Mateo Rossi", "Yara Haddad",
+    "Oliver Grant", "Freya Lindqvist", "Hassan Ali", "Camila Duarte", "Jonas Weber",
+    "Mei Lin", "Gabriel Santos", "Anjali Deshpande", "Lucas Meyer", "Sofia Bianchi",
+    "Omar Farouk", "Yuki Tanaka", "Marta Kowalski", "Neil Patterson", "Grace Okafor",
+    "Diego Fernandez", "Hannah Schmidt", "Chloe Dubois", "Samuel Adeyemi", "Ling Zhao",
+    "Viktor Petrov", "Aisha Rahman", "Naomi Bello", "Arjun Malhotra", "Elena Costa",
+    "Georg Bauer",
 ]
 
 
