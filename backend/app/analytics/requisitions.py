@@ -46,9 +46,24 @@ def vacancy_notifications(perms: Permissions) -> dict:
     if perms.scope_business_unit:
         rows = [r for r in rows if r["business_unit"] == perms.scope_business_unit]
 
+    # Attach the recipient hierarchy to each vacancy so the UI can *show* who is
+    # notified. This mirrors the governance rule that actually gates delivery:
+    # Executive + HR are alerted org-wide; the Manager of the vacancy's business
+    # unit is alerted for that unit; employees are never alerted.
+    enriched = [{**r, "notified": recipients_for(r)} for r in rows]
+
     return {
         "eligible": True,
         "scope": perms.scope_business_unit,
-        "count": len(rows),
-        "notifications": rows,
+        "count": len(enriched),
+        "notifications": enriched,
     }
+
+
+def recipients_for(requisition: dict) -> list[dict]:
+    """Ordered recipient hierarchy (most senior first) for a vacancy alert."""
+    return [
+        {"role": "Executive", "scope": "Organization"},
+        {"role": "HR", "scope": "Organization"},
+        {"role": "Manager", "scope": requisition["business_unit"]},
+    ]

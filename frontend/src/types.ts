@@ -246,6 +246,25 @@ export interface Filters {
   team?: string;
 }
 
+export interface OrgNode {
+  id: string;
+  name: string;
+  title: string;
+  scope: { business_unit?: string; team?: string };
+  headcount: number;
+  children: OrgNode[];
+}
+
+export interface HierarchyResponse {
+  eligible: boolean;
+  root: OrgNode | null;
+}
+
+export interface Recipient {
+  role: string;
+  scope: string;
+}
+
 export interface Requisition {
   id: string;
   title: string;
@@ -258,6 +277,7 @@ export interface Requisition {
   hiring_manager: string;
   status: string;
   is_new?: boolean;
+  notified?: Recipient[];
 }
 
 export interface NotificationsResponse {

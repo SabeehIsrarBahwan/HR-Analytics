@@ -5,6 +5,7 @@ import type {
   DashboardData,
   Employee,
   Filters,
+  HierarchyResponse,
   MetricExplanation,
   NotificationsResponse,
   Policy,
@@ -58,6 +59,11 @@ export const api = {
   notifications: (employeeId: string, role: Role) =>
     getJSON<NotificationsResponse>(
       `/api/notifications?employee_id=${encodeURIComponent(employeeId)}&role=${role}`,
+    ),
+
+  hierarchy: (employeeId: string, role: Role) =>
+    getJSON<HierarchyResponse>(
+      `/api/hierarchy?employee_id=${encodeURIComponent(employeeId)}&role=${role}`,
     ),
 
   listPolicies: (employeeId: string, role: Role) =>

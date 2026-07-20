@@ -32,6 +32,8 @@ class Permissions:
     can_view_report_audit: bool
     # Vacancy/open-requisition alerts go to senior roles only (hierarchy).
     can_view_vacancy_alerts: bool
+    # Org-hierarchy ("Select Hierarchy") selector — senior roles only.
+    can_use_hierarchy: bool
     # None => whole organization; a string => restricted to that business unit.
     scope_business_unit: str | None
     # Dimensions this persona may drill into, outermost first.
@@ -61,6 +63,7 @@ def for_session(session: SessionContext) -> Permissions:
             # Executives get the report-access audit too; hr/hr_admin always do.
             can_view_report_audit=True,
             can_view_vacancy_alerts=True,  # org-wide vacancy alerts
+            can_use_hierarchy=True,        # full org tree
             scope_business_unit=None,
             drilldown_dims=_FULL_DRILLDOWN,
         )
@@ -76,6 +79,7 @@ def for_session(session: SessionContext) -> Permissions:
             can_view_recommendations=True,
             can_view_report_audit=False,
             can_view_vacancy_alerts=True,  # but only for their own business unit
+            can_use_hierarchy=True,        # but only their own branch of the org tree
             scope_business_unit=session.business_unit,
             # Already inside one BU; managers drill BU -> team.
             drilldown_dims=["business_unit", "team"],
@@ -92,6 +96,7 @@ def for_session(session: SessionContext) -> Permissions:
         can_view_recommendations=False,
         can_view_report_audit=False,
         can_view_vacancy_alerts=False,  # lower positions do not receive vacancy alerts
+        can_use_hierarchy=False,        # no org-hierarchy selector for employees
         scope_business_unit=None,
         drilldown_dims=["country"],
     )

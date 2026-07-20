@@ -21,6 +21,7 @@ from .guardrails import prefilter
 from .llm.factory import get_chat_provider
 from .models.schemas import ChatRequest, ChatResponse
 from .analytics import queries as analytics_queries
+from .analytics import org as org_hierarchy
 from .analytics import requisitions
 from .auth import governance
 from .rag import retriever
@@ -434,6 +435,18 @@ def notifications(employee_id: str, role: str):
         )
     )
     return result
+
+
+@app.get("/api/hierarchy")
+def hierarchy(employee_id: str, role: str):
+    """Employee reporting hierarchy (org tree) for the 'Select Hierarchy' filter.
+    Executive/HR receive the full tree; a Manager receives only their own
+    business-unit branch; employees are not eligible. Each node carries a scope
+    the frontend applies as the dashboard filter."""
+    session = _session(employee_id, role)
+    perms = governance.for_session(session)
+    tree = org_hierarchy.build_tree(perms)
+    return {"eligible": tree is not None, "root": tree}
 
 
 @app.get("/api/policies")

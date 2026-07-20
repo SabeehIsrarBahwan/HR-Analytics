@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { Lock } from "lucide-react";
+import { Lock, UserRound } from "lucide-react";
 import { api } from "@/lib/api";
 import { useSession } from "@/hooks/useSession";
 import { formatCurrency } from "@/lib/utils";
@@ -30,6 +30,14 @@ const DIM_TITLE: Record<string, string> = {
   country: "Country",
   business_unit: "Business Unit",
   team: "Team",
+};
+
+const ROLE_LABEL: Record<string, string> = {
+  executive: "Executive",
+  hr: "HR",
+  manager: "Manager",
+  hr_admin: "HR Admin",
+  employee: "Employee",
 };
 
 export function DashboardPage() {
@@ -117,7 +125,26 @@ export function DashboardPage() {
 
   return (
     <div className="p-6 space-y-6">
-      <FilterBar config={config} filters={filters} onSet={setFilter} onClear={clearFilters} />
+      <FilterBar
+        config={config}
+        filters={filters}
+        onSet={setFilter}
+        onClear={clearFilters}
+        leading={
+          <div
+            className="flex items-center gap-2 rounded-md border bg-background px-2.5 py-1.5"
+            title="Signed-in user (placeholder — driven by SSO/login in production)"
+          >
+            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10">
+              <UserRound className="h-3.5 w-3.5 text-primary" />
+            </span>
+            <span className="text-sm font-medium leading-tight">{current?.name ?? "—"}</span>
+            {current && (
+              <span className="text-[11px] text-muted-foreground">{ROLE_LABEL[current.role] ?? current.role}</span>
+            )}
+          </div>
+        }
+      />
 
       <GovernanceNotice config={config} data={data} />
 
