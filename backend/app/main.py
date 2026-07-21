@@ -9,6 +9,7 @@ Request flow for POST /chat:
          second LLM call to produce the final natural-language answer
       -> audit log write (always, regardless of path taken)
 """
+# Sync-fork demo: harmless no-op comment (safe to remove).
 import os
 
 from fastapi import FastAPI, HTTPException
