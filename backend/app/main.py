@@ -320,6 +320,15 @@ def dashboard_summary(
             {"month": p["month"], "headcount": round(p["headcount"] * share)}
             for p in analytics_queries.headcount_trend()
         ],
+        "monthly_series": [
+            {
+                "month": m["month"],
+                "headcount": round(m["headcount"] * share),
+                "hires": round(m["hires"] * share),
+                "open_positions": round(m["open_positions"] * share),
+            }
+            for m in analytics_queries.monthly_series()
+        ],
         "by_country": analytics_queries.breakdown(filtered, "country"),
         "by_business_unit": analytics_queries.breakdown(filtered, "business_unit"),
         "by_team": analytics_queries.breakdown(filtered, "team"),

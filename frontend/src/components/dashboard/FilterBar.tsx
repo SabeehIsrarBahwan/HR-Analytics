@@ -1,8 +1,9 @@
 import type { ReactNode } from "react";
-import { ChevronRight, Filter, X, Home, CalendarClock } from "lucide-react";
+import { ChevronRight, Filter, RotateCcw, Home, CalendarClock, CalendarRange } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { DashboardConfig, Filters } from "@/types";
+import type { Granularity, YearFilter } from "@/lib/timeseries";
 
 const DIM_LABELS_PLURAL: Record<string, string> = {
   country: "Countries",
@@ -10,8 +11,8 @@ const DIM_LABELS_PLURAL: Record<string, string> = {
   team: "Teams",
 };
 
-type Granularity = "monthly" | "quarterly" | "yearly";
 const GRANULARITIES: Granularity[] = ["monthly", "quarterly", "yearly"];
+const YEARS: number[] = [2026, 2025, 2024]; // 2024 → current year
 
 export function FilterBar({
   config,
@@ -21,6 +22,8 @@ export function FilterBar({
   leading,
   granularity,
   onGranularity,
+  year,
+  onYear,
 }: {
   config: DashboardConfig;
   filters: Filters;
@@ -29,6 +32,8 @@ export function FilterBar({
   leading?: ReactNode;
   granularity?: Granularity;
   onGranularity?: (g: Granularity) => void;
+  year?: YearFilter;
+  onYear?: (y: YearFilter) => void;
 }) {
   const dims = config.drilldown_dims as (keyof Filters)[];
   const hasFilters = Object.values(filters).some(Boolean);
@@ -87,9 +92,28 @@ export function FilterBar({
           </select>
         ))}
         {hasFilters && (
-          <Button variant="ghost" size="sm" onClick={onClear}>
-            <X className="h-3.5 w-3.5" /> Clear
+          <Button variant="outline" size="sm" onClick={onClear} title="Reset drill-down / cross-filter">
+            <RotateCcw className="h-3.5 w-3.5" /> Reset
           </Button>
+        )}
+
+        {year !== undefined && onYear && (
+          <>
+            <div className="mx-1 h-5 w-px bg-border" />
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              <CalendarRange className="h-3.5 w-3.5" /> Year
+            </span>
+            <select
+              value={String(year)}
+              onChange={(e) => onYear(e.target.value === "all" ? "all" : Number(e.target.value))}
+              className="rounded-md border bg-background px-2 py-1 text-xs outline-none"
+            >
+              <option value="all">All (2024–now)</option>
+              {YEARS.map((y) => (
+                <option key={y} value={y}>{y}</option>
+              ))}
+            </select>
+          </>
         )}
 
         {granularity && onGranularity && (

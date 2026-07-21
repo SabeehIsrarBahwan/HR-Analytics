@@ -658,5 +658,187 @@
     }
   ],
   "projected_headcount_fy_end": 1355,
-  "additional_approved_headcount": 40
+  "additional_approved_headcount": 40,
+  "monthly_series": [
+    {
+      "month": "2024-01",
+      "headcount": 968,
+      "hires": 12,
+      "open_positions": 176
+    },
+    {
+      "month": "2024-02",
+      "headcount": 978,
+      "hires": 15,
+      "open_positions": 179
+    },
+    {
+      "month": "2024-03",
+      "headcount": 987,
+      "hires": 18,
+      "open_positions": 182
+    },
+    {
+      "month": "2024-04",
+      "headcount": 997,
+      "hires": 21,
+      "open_positions": 185
+    },
+    {
+      "month": "2024-05",
+      "headcount": 1006,
+      "hires": 24,
+      "open_positions": 172
+    },
+    {
+      "month": "2024-06",
+      "headcount": 1016,
+      "hires": 27,
+      "open_positions": 176
+    },
+    {
+      "month": "2024-07",
+      "headcount": 1026,
+      "hires": 12,
+      "open_positions": 179
+    },
+    {
+      "month": "2024-08",
+      "headcount": 1035,
+      "hires": 15,
+      "open_positions": 182
+    },
+    {
+      "month": "2024-09",
+      "headcount": 1045,
+      "hires": 18,
+      "open_positions": 169
+    },
+    {
+      "month": "2024-10",
+      "headcount": 1055,
+      "hires": 21,
+      "open_positions": 172
+    },
+    {
+      "month": "2024-11",
+      "headcount": 1064,
+      "hires": 24,
+      "open_positions": 175
+    },
+    {
+      "month": "2024-12",
+      "headcount": 1074,
+      "hires": 27,
+      "open_positions": 178
+    },
+    {
+      "month": "2025-01",
+      "headcount": 1083,
+      "hires": 12,
+      "open_positions": 165
+    },
+    {
+      "month": "2025-02",
+      "headcount": 1093,
+      "hires": 15,
+      "open_positions": 168
+    },
+    {
+      "month": "2025-03",
+      "headcount": 1103,
+      "hires": 18,
+      "open_positions": 171
+    },
+    {
+      "month": "2025-04",
+      "headcount": 1112,
+      "hires": 21,
+      "open_positions": 174
+    },
+    {
+      "month": "2025-05",
+      "headcount": 1122,
+      "hires": 24,
+      "open_positions": 162
+    },
+    {
+      "month": "2025-06",
+      "headcount": 1132,
+      "hires": 27,
+      "open_positions": 165
+    },
+    {
+      "month": "2025-07",
+      "headcount": 1141,
+      "hires": 12,
+      "open_positions": 168
+    },
+    {
+      "month": "2025-08",
+      "headcount": 1151,
+      "hires": 15,
+      "open_positions": 171
+    },
+    {
+      "month": "2025-09",
+      "headcount": 1160,
+      "hires": 18,
+      "open_positions": 158
+    },
+    {
+      "month": "2025-10",
+      "headcount": 1170,
+      "hires": 21,
+      "open_positions": 161
+    },
+    {
+      "month": "2025-11",
+      "headcount": 1180,
+      "hires": 24,
+      "open_positions": 164
+    },
+    {
+      "month": "2025-12",
+      "headcount": 1189,
+      "hires": 27,
+      "open_positions": 167
+    },
+    {
+      "month": "2026-01",
+      "headcount": 1199,
+      "hires": 12,
+      "open_positions": 154
+    },
+    {
+      "month": "2026-02",
+      "headcount": 1209,
+      "hires": 15,
+      "open_positions": 158
+    },
+    {
+      "month": "2026-03",
+      "headcount": 1218,
+      "hires": 18,
+      "open_positions": 161
+    },
+    {
+      "month": "2026-04",
+      "headcount": 1228,
+      "hires": 21,
+      "open_positions": 164
+    },
+    {
+      "month": "2026-05",
+      "headcount": 1237,
+      "hires": 24,
+      "open_positions": 151
+    },
+    {
+      "month": "2026-06",
+      "headcount": 1247,
+      "hires": 27,
+      "open_positions": 154
+    }
+  ]
 }

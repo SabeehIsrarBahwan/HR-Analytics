@@ -55,6 +55,25 @@ export function HeadcountTrendChart({ data }: { data: { month: string; headcount
   );
 }
 
+/** Hiring vs Open Positions over time — two lines. */
+export function HiringVsOpenChart({ data }: { data: { label: string; hires: number; open_positions: number }[] }) {
+  const t = useChartTheme();
+  const tt = useTooltipStyle();
+  return (
+    <ResponsiveContainer width="100%" height={260}>
+      <LineChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+        <CartesianGrid strokeDasharray="3 3" stroke={t.grid} vertical={false} />
+        <XAxis dataKey="label" tick={{ fill: t.axis, fontSize: AXIS_FONT }} tickLine={false} axisLine={false} />
+        <YAxis tick={{ fill: t.axis, fontSize: AXIS_FONT }} tickLine={false} axisLine={false} />
+        <Tooltip {...tt} cursor={{ stroke: t.grid }} />
+        <Legend wrapperStyle={{ fontSize: 12 }} />
+        <Line type="monotone" dataKey="hires" name="Hires" stroke={t.series[0]} strokeWidth={2} dot={{ r: 2 }} />
+        <Line type="monotone" dataKey="open_positions" name="Open positions" stroke={t.series[4]} strokeWidth={2} dot={{ r: 2 }} />
+      </LineChart>
+    </ResponsiveContainer>
+  );
+}
+
 interface BarDatum {
   label: string;
   value: number;
@@ -260,26 +279,28 @@ export function DistributionChart({
 export function ForecastChart({
   data,
 }: {
-  data: { quarter: string; pre_hiring: number; post_hiring: number }[];
+  data: { quarter: string; current_headcount: number; projected_headcount: number; delta: number }[];
 }) {
   const t = useChartTheme();
   const tt = useTooltipStyle();
-  // Both series are headcount, so a single shared Y axis keeps the pre/post gap
-  // (i.e. the quarter's hires) readable.
-  const values = data.flatMap((d) => [d.pre_hiring, d.post_hiring]);
-  const min = Math.min(...values);
-  const max = Math.max(...values);
+  // Current + Projected are headcount (left axis); Delta is much smaller so it
+  // gets its own right axis to stay readable.
+  const hc = data.flatMap((d) => [d.current_headcount, d.projected_headcount]);
+  const min = Math.min(...hc);
+  const max = Math.max(...hc);
   const pad = Math.max(10, Math.round((max - min) * 0.15));
   return (
     <ResponsiveContainer width="100%" height={280}>
       <LineChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke={t.grid} vertical={false} />
         <XAxis dataKey="quarter" tick={{ fill: t.axis, fontSize: AXIS_FONT }} tickLine={false} axisLine={false} />
-        <YAxis domain={[min - pad, max + pad]} tick={{ fill: t.axis, fontSize: AXIS_FONT }} tickLine={false} axisLine={false} />
+        <YAxis yAxisId="left" domain={[min - pad, max + pad]} tick={{ fill: t.axis, fontSize: AXIS_FONT }} tickLine={false} axisLine={false} />
+        <YAxis yAxisId="right" orientation="right" tick={{ fill: t.axis, fontSize: AXIS_FONT }} tickLine={false} axisLine={false} />
         <Tooltip {...tt} cursor={{ stroke: t.grid }} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
-        <Line type="monotone" dataKey="pre_hiring" name="Pre-hiring headcount" stroke={t.series[2]} strokeWidth={2} dot={{ r: 3 }} strokeDasharray="5 4" />
-        <Line type="monotone" dataKey="post_hiring" name="Post-hiring headcount" stroke={t.series[0]} strokeWidth={2} dot={{ r: 3 }} />
+        <Line yAxisId="left" type="monotone" dataKey="current_headcount" name="Current headcount" stroke={t.series[6]} strokeWidth={2} dot={{ r: 3 }} strokeDasharray="5 4" />
+        <Line yAxisId="left" type="monotone" dataKey="projected_headcount" name="Projected headcount" stroke={t.series[0]} strokeWidth={2} dot={{ r: 3 }} />
+        <Line yAxisId="right" type="monotone" dataKey="delta" name="Delta (hires)" stroke={t.series[3]} strokeWidth={2} dot={{ r: 3 }} />
       </LineChart>
     </ResponsiveContainer>
   );

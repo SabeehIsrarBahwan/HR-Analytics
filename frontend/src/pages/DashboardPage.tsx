@@ -12,12 +12,13 @@ import { ExecSummaryCards } from "@/components/dashboard/ExecSummaryCards";
 import { FilterBar } from "@/components/dashboard/FilterBar";
 import { GovernanceNotice } from "@/components/dashboard/GovernanceNotice";
 import { OpenVacanciesCard } from "@/components/dashboard/OpenVacanciesCard";
-import { HeadcountTrendCard, type Granularity } from "@/components/dashboard/HeadcountTrendCard";
+import { HeadcountTrendCard } from "@/components/dashboard/HeadcountTrendCard";
+import { HiringTrendCard } from "@/components/dashboard/HiringTrendCard";
 import { ForecastCard } from "@/components/dashboard/ForecastCard";
 import { HierarchySelector } from "@/components/dashboard/HierarchySelector";
+import type { Granularity, YearFilter } from "@/lib/timeseries";
 import { HealthGauge } from "@/components/dashboard/HealthGauge";
 import { RecommendationsPanel } from "@/components/dashboard/RecommendationsPanel";
-import { PeriodComparison } from "@/components/dashboard/PeriodComparison";
 import { ExplainPanel } from "@/components/dashboard/ExplainPanel";
 import {
   TurnoverSplitChart,
@@ -39,6 +40,7 @@ export function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [filters, setFilters] = useState<Filters>({});
   const [granularity, setGranularity] = useState<Granularity>("monthly");
+  const [year, setYear] = useState<YearFilter>("all");
   const [explain, setExplain] = useState<MetricKey | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -146,6 +148,8 @@ export function DashboardPage() {
         leading={<HierarchySelector filters={filters} onApply={applyScope} />}
         granularity={granularity}
         onGranularity={setGranularity}
+        year={year}
+        onYear={setYear}
       />
 
       <GovernanceNotice config={config} data={data} />
@@ -155,19 +159,20 @@ export function DashboardPage() {
       {/* Open positions — visible only to roles that receive open-position alerts */}
       <OpenVacanciesCard />
 
-      {/* Headcount trend — top of the analytics so Period-filter changes are
+      {/* Time-series charts — top of the analytics so Year/Period changes are
           immediately visible without scrolling. */}
-      <HeadcountTrendCard data={data} granularity={granularity} />
+      <div className="grid gap-6 lg:grid-cols-2">
+        <HeadcountTrendCard data={data} granularity={granularity} year={year} />
+        <HiringTrendCard data={data} granularity={granularity} year={year} />
+      </div>
 
       {/* Health + recommendations (governed by role) */}
       {perms.health && data.workforce_health && (
         <div className="grid gap-6 lg:grid-cols-3">
           <HealthGauge health={data.workforce_health} onExplain={() => setExplain("workforce_health")} />
           <div className="lg:col-span-2">
-            {perms.recommendations && data.recommendations ? (
+            {perms.recommendations && data.recommendations && (
               <RecommendationsPanel recommendations={data.recommendations} />
-            ) : (
-              <PeriodComparison snapshots={data.period_snapshots} />
             )}
           </div>
         </div>
@@ -245,14 +250,9 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {/* Time-based views — forecast (responds to Period) + period comparison */}
-      {(perms.forecast || perms.health) && (
-        <div className="grid gap-6 lg:grid-cols-2">
-          {perms.forecast && data.hiring_forecast && (
-            <ForecastCard forecast={data.hiring_forecast} granularity={granularity} />
-          )}
-          {perms.health && <PeriodComparison snapshots={data.period_snapshots} />}
-        </div>
+      {/* Hiring forecast — responds to the Period filter */}
+      {perms.forecast && data.hiring_forecast && (
+        <ForecastCard forecast={data.hiring_forecast} granularity={granularity} />
       )}
 
       {explain && (

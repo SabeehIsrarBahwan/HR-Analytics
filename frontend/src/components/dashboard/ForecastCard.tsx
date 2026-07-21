@@ -13,7 +13,7 @@ type Forecast = NonNullable<DashboardData["hiring_forecast"]>;
  *  - yearly: rolled up per fiscal year (start-of-year vs end-of-year headcount)
  */
 export function ForecastCard({ forecast, granularity }: { forecast: Forecast; granularity: Granularity }) {
-  let rows: { quarter: string; pre_hiring: number; post_hiring: number }[];
+  let rows: { quarter: string; current_headcount: number; projected_headcount: number; delta: number }[];
 
   if (granularity === "yearly") {
     const byFy = new Map<string, Forecast>();
@@ -24,27 +24,25 @@ export function ForecastCard({ forecast, granularity }: { forecast: Forecast; gr
     rows = [...byFy.entries()].map(([fy, items]) => {
       const first = items[0];
       const last = items[items.length - 1];
-      return {
-        quarter: fy,
-        pre_hiring: first.projected_headcount - first.planned_hires, // start-of-year headcount
-        post_hiring: last.projected_headcount, // end-of-year headcount
-      };
+      const current = first.projected_headcount - first.planned_hires; // start-of-year headcount
+      const projected = last.projected_headcount; // end-of-year headcount
+      return { quarter: fy, current_headcount: current, projected_headcount: projected, delta: projected - current };
     });
   } else {
     rows = forecast.map((f) => ({
       quarter: f.quarter,
-      pre_hiring: f.projected_headcount - f.planned_hires,
-      post_hiring: f.projected_headcount,
+      current_headcount: f.projected_headcount - f.planned_hires, // headcount before the period's hires
+      projected_headcount: f.projected_headcount,
+      delta: f.planned_hires, // hires added = projected − current
     }));
   }
 
-  const desc =
-    granularity === "yearly"
-      ? "Headcount before vs after each fiscal year's hiring — the gap is hires added"
-      : "Headcount before vs after each quarter's hiring — the gap is hires added";
-
+  const unit = granularity === "yearly" ? "year" : "quarter";
   return (
-    <ChartCard title={granularity === "yearly" ? "Projected Hires by Year" : "Projected Hires by Quarter"} description={desc}>
+    <ChartCard
+      title={granularity === "yearly" ? "Projected Hires by Year" : "Projected Hires by Quarter"}
+      description={`Current vs projected headcount per ${unit}; delta = hires added`}
+    >
       <ForecastChart data={rows} />
     </ChartCard>
   );

@@ -178,6 +178,7 @@ export interface DashboardData {
   applied_filters: { country?: string; business_unit?: string; team?: string };
   kpis: Record<MetricKey, KpiMetric>;
   headcount_trend: { month: string; headcount: number }[];
+  monthly_series: { month: string; headcount: number; hires: number; open_positions: number }[];
   by_country: BreakdownRow[];
   by_business_unit: BreakdownRow[];
   by_team: BreakdownRow[];

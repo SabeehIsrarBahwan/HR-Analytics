@@ -480,3 +480,10 @@ def kpis() -> dict:
 
 def headcount_trend() -> list[dict]:
     return load()["headcount_trend"]
+
+
+def monthly_series() -> list[dict]:
+    """Calendar monthly series (2024-01 onward): headcount, hires,
+    open_positions. Powers the headcount trend, the hiring-vs-open-positions
+    trend, and the year dropdown."""
+    return load().get("monthly_series", [])

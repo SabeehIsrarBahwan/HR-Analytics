@@ -1,48 +1,36 @@
 import type { DashboardData } from "@/types";
+import { bucketSeries, type Granularity, type YearFilter } from "@/lib/timeseries";
 import { ChartCard } from "@/components/dashboard/ChartCard";
 import { HeadcountTrendChart } from "@/components/charts/Charts";
 
-export type Granularity = "monthly" | "quarterly" | "yearly";
+export type { Granularity } from "@/lib/timeseries";
 
 const DESC: Record<Granularity, string> = {
-  monthly: "Rolling 12 months (scaled to current selection)",
-  quarterly: "By fiscal quarter (scaled to current selection)",
-  yearly: "By fiscal year (scaled to current selection)",
+  monthly: "Headcount by month",
+  quarterly: "Headcount by calendar quarter",
+  yearly: "Headcount by year",
 };
 
 /**
- * Headcount trend driven by the global Period filter (monthly / quarterly /
- * yearly). Monthly uses the rolling 12-month series; quarterly uses the period
- * snapshots; yearly averages snapshots per fiscal year. All are scaled to the
- * current selection so switching granularity stays consistent.
+ * Headcount trend driven by the global Year + Period filters, computed from the
+ * calendar monthly series (headcount = end-of-period level). Scaled to the
+ * current selection server-side.
  */
-export function HeadcountTrendCard({ data, granularity }: { data: DashboardData; granularity: Granularity }) {
-  const monthly = data.headcount_trend;
-  const periods = data.period_snapshots;
-  const lastMonthly = monthly[monthly.length - 1]?.headcount ?? 0;
-  const lastPeriodOrg = periods[periods.length - 1]?.current_headcount ?? lastMonthly;
-  const share = lastPeriodOrg ? lastMonthly / lastPeriodOrg : 1;
-
-  let series: { month: string; headcount: number }[];
-  if (granularity === "monthly") {
-    series = monthly;
-  } else if (granularity === "quarterly") {
-    series = periods.map((p) => ({ month: p.period, headcount: Math.round(p.current_headcount * share) }));
-  } else {
-    // Yearly: average the snapshots within each fiscal year (e.g. "FY25 Q3" -> "FY25").
-    const byYear = new Map<string, number[]>();
-    periods.forEach((p) => {
-      const fy = p.period.split(" ")[0];
-      byYear.set(fy, [...(byYear.get(fy) ?? []), p.current_headcount]);
-    });
-    series = [...byYear.entries()].map(([fy, vals]) => ({
-      month: fy,
-      headcount: Math.round((vals.reduce((s, v) => s + v, 0) / vals.length) * share),
-    }));
-  }
+export function HeadcountTrendCard({
+  data,
+  granularity,
+  year,
+}: {
+  data: DashboardData;
+  granularity: Granularity;
+  year: YearFilter;
+}) {
+  const rows = bucketSeries(data.monthly_series, year, granularity, { headcount: "last" });
+  const series = rows.map((r) => ({ month: String(r.label), headcount: Number(r.headcount) }));
+  const yearNote = year === "all" ? "2024–2026" : String(year);
 
   return (
-    <ChartCard title="Headcount Trend" description={DESC[granularity]}>
+    <ChartCard title="Headcount Trend" description={`${DESC[granularity]} · ${yearNote} (scaled to current selection)`}>
       <HeadcountTrendChart data={series} />
     </ChartCard>
   );
