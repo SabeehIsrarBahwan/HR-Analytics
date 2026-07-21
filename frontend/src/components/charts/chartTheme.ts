@@ -23,10 +23,12 @@ function resolve(): ChartTheme {
     axis: v("--muted-foreground"),
     tooltipBg: v("--card"),
     tooltipBorder: v("--border"),
-    // A brand-forward categorical palette (teal-green primary + supporting hues)
+    // Brand palette (Primary Blue, Cyan, Periwinkle, Teal
+    // Green, Orange, Light Blue, Dark Gray, Red). Primary Blue leads so the main
+    // series reads as the brand colour.
     series: isDark
-      ? ["#2dd4a7", "#60a5fa", "#c084fc", "#fbbf24", "#f87171", "#38bdf8", "#a3e635"]
-      : ["#0f766e", "#2563eb", "#7c3aed", "#d97706", "#dc2626", "#0891b2", "#65a30d"],
+      ? ["#3aa0e0", "#0CB5D3", "#7f8ecb", "#4BA696", "#F4901A", "#ABD6E3", "#DF2425", "#9aa0a0"]
+      : ["#115DA6", "#0CB5D3", "#51629F", "#4BA696", "#F4901A", "#ABD6E3", "#494A4A", "#DF2425"],
   };
 }
 

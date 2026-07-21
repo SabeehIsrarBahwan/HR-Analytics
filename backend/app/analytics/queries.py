@@ -89,6 +89,8 @@ def breakdown(rows: list[dict], dim: str) -> list[dict]:
                 "open_roles": agg["open_roles"],
                 "regrettable": agg["regrettable"],
                 "non_regrettable": agg["non_regrettable"],
+                "voluntary": agg["voluntary"],
+                "involuntary": agg["involuntary"],
                 "attrition_pct": agg["attrition_pct"],
                 "gap": max(0, agg["approved"] - agg["headcount"]),
             }

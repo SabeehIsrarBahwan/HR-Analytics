@@ -13,10 +13,10 @@ interface CardDef {
 }
 
 const CARDS: CardDef[] = [
-  { key: "current_headcount", label: "Headcount", icon: Users, fmt: formatNumber },
-  { key: "open_roles", label: "Open Roles", icon: Briefcase, fmt: formatNumber },
-  { key: "vacancy_rate_pct", label: "Vacancy Rate", icon: PieChart, fmt: (v) => `${v}%` },
-  { key: "annualized_attrition_pct", label: "Attrition", icon: LogOut, fmt: (v) => `${v}%`, requires: "attrition" },
+  { key: "current_headcount", label: "Current Headcount", icon: Users, fmt: formatNumber },
+  { key: "open_roles", label: "Open Positions", icon: Briefcase, fmt: formatNumber },
+  { key: "vacancy_rate_pct", label: "Open Position Rate", icon: PieChart, fmt: (v) => `${v}%` },
+  { key: "annualized_attrition_pct", label: "Turnover", icon: LogOut, fmt: (v) => `${v}%`, requires: "attrition" },
   { key: "budget_utilization_pct", label: "Budget Utilization", icon: Wallet, fmt: (v) => `${v}%`, requires: "financials" },
 ];
 

@@ -146,6 +146,8 @@ export interface BreakdownRow {
   open_roles: number;
   regrettable: number;
   non_regrettable: number;
+  voluntary: number;
+  involuntary: number;
   attrition_pct: number;
   gap: number;
 }

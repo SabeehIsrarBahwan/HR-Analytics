@@ -12,18 +12,18 @@ import { ExecSummaryCards } from "@/components/dashboard/ExecSummaryCards";
 import { FilterBar } from "@/components/dashboard/FilterBar";
 import { GovernanceNotice } from "@/components/dashboard/GovernanceNotice";
 import { OpenVacanciesCard } from "@/components/dashboard/OpenVacanciesCard";
+import { HeadcountTrendCard, type Granularity } from "@/components/dashboard/HeadcountTrendCard";
+import { ForecastCard } from "@/components/dashboard/ForecastCard";
 import { HierarchySelector } from "@/components/dashboard/HierarchySelector";
 import { HealthGauge } from "@/components/dashboard/HealthGauge";
 import { RecommendationsPanel } from "@/components/dashboard/RecommendationsPanel";
 import { PeriodComparison } from "@/components/dashboard/PeriodComparison";
 import { ExplainPanel } from "@/components/dashboard/ExplainPanel";
 import {
-  AttritionChart,
+  TurnoverSplitChart,
   ComparisonBarChart,
   DistributionChart,
   DonutChart,
-  ForecastChart,
-  HeadcountTrendChart,
   HiringFunnelChart,
 } from "@/components/charts/Charts";
 
@@ -38,6 +38,7 @@ export function DashboardPage() {
   const [config, setConfig] = useState<DashboardConfig | null>(null);
   const [data, setData] = useState<DashboardData | null>(null);
   const [filters, setFilters] = useState<Filters>({});
+  const [granularity, setGranularity] = useState<Granularity>("monthly");
   const [explain, setExplain] = useState<MetricKey | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -125,6 +126,16 @@ export function DashboardPage() {
   const distTitle = activeDrillDim ? `Headcount by ${DIM_TITLE[activeDrillDim]}` : "Headcount by Team";
   const canDrill = !!activeDrillDim && activeDrillDim !== "team" ? activeDrillDim : activeDrillDim === "team" ? "team" : undefined;
 
+  // Turnover-by-business-unit rows (both regrettable/non-regrettable and
+  // voluntary/involuntary come from the same breakdown).
+  const turnoverRows = (data.attrition?.by_business_unit ?? []).map((b) => ({
+    business_unit: b.label,
+    regrettable: b.regrettable,
+    non_regrettable: b.non_regrettable,
+    voluntary: b.voluntary,
+    involuntary: b.involuntary,
+  }));
+
   return (
     <div className="p-6 space-y-6">
       <FilterBar
@@ -133,48 +144,36 @@ export function DashboardPage() {
         onSet={setFilter}
         onClear={clearFilters}
         leading={<HierarchySelector filters={filters} onApply={applyScope} />}
+        granularity={granularity}
+        onGranularity={setGranularity}
       />
 
       <GovernanceNotice config={config} data={data} />
 
       <ExecSummaryCards data={data} previousPeriod={config.previous_period} onExplain={setExplain} />
 
-      {/* Open vacancies — visible only to roles that receive vacancy alerts */}
+      {/* Open positions — visible only to roles that receive open-position alerts */}
       <OpenVacanciesCard />
 
-      {/* Health + recommendations + period comparison (governed by role) */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        {perms.health && data.workforce_health ? (
-          <HealthGauge health={data.workforce_health} onExplain={() => setExplain("workforce_health")} />
-        ) : (
-          <ChartCard title="Headcount Trend" description="Rolling 12 months (scaled to selection)">
-            <HeadcountTrendChart data={data.headcount_trend} />
-          </ChartCard>
-        )}
-        <div className="lg:col-span-2">
-          {perms.recommendations && data.recommendations ? (
-            <RecommendationsPanel recommendations={data.recommendations} />
-          ) : (
-            <ChartCard title="Headcount Trend" description="Rolling 12-month actual (scaled to selection)">
-              <HeadcountTrendChart data={data.headcount_trend} />
-            </ChartCard>
-          )}
-        </div>
-      </div>
+      {/* Headcount trend — top of the analytics so Period-filter changes are
+          immediately visible without scrolling. */}
+      <HeadcountTrendCard data={data} granularity={granularity} />
 
-      {/* If health shown above, show trend on its own row too for context */}
-      {perms.health && (
+      {/* Health + recommendations (governed by role) */}
+      {perms.health && data.workforce_health && (
         <div className="grid gap-6 lg:grid-cols-3">
+          <HealthGauge health={data.workforce_health} onExplain={() => setExplain("workforce_health")} />
           <div className="lg:col-span-2">
-            <ChartCard title="Headcount Trend" description="Rolling 12 months (scaled to current selection)">
-              <HeadcountTrendChart data={data.headcount_trend} />
-            </ChartCard>
+            {perms.recommendations && data.recommendations ? (
+              <RecommendationsPanel recommendations={data.recommendations} />
+            ) : (
+              <PeriodComparison snapshots={data.period_snapshots} />
+            )}
           </div>
-          <PeriodComparison snapshots={data.period_snapshots} />
         </div>
       )}
 
-      {/* Primary drill-down distribution + secondary breakdowns */}
+      {/* Primary drill-down distribution + grade breakdown */}
       <div className="grid gap-6 lg:grid-cols-2">
         <ChartCard
           title={distTitle}
@@ -187,14 +186,19 @@ export function DashboardPage() {
           />
         </ChartCard>
 
-        {perms.attrition && data.attrition ? (
-          <ChartCard title="Attrition by Business Unit" description="Regrettable vs non-regrettable (YTD) · click to cross-filter">
-            <AttritionChart
-              data={data.attrition.by_business_unit.map((b) => ({
-                business_unit: b.label,
-                regrettable: b.regrettable,
-                non_regrettable: b.non_regrettable,
-              }))}
+        <ChartCard title="Headcount by Grade" description="Distribution across grade / job level">
+          <ComparisonBarChart data={data.by_grade.map((g) => ({ label: g.grade.split(" - ")[0], value: g.current }))} valueName="Headcount" />
+        </ChartCard>
+      </div>
+
+      {/* Turnover splits — regrettable vs non-regrettable AND voluntary vs involuntary */}
+      {perms.attrition && data.attrition && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          <ChartCard title="Turnover by Business Unit" description="Regrettable vs non-regrettable departures (YTD) · click to cross-filter">
+            <TurnoverSplitChart
+              data={turnoverRows}
+              seriesA={{ key: "regrettable", label: "Regrettable", colorIndex: 4 }}
+              seriesB={{ key: "non_regrettable", label: "Non-regrettable", colorIndex: 1 }}
               onSelect={
                 drilldownDims.includes("business_unit") && !filters.business_unit
                   ? (label) => setFilter("business_unit", label)
@@ -202,22 +206,27 @@ export function DashboardPage() {
               }
             />
           </ChartCard>
-        ) : (
-          <ChartCard title="Headcount by Grade" description="Distribution across grade bands">
-            <ComparisonBarChart data={data.by_grade.map((g) => ({ label: g.grade.split(" - ")[0], value: g.current }))} valueName="Headcount" />
+          <ChartCard title="Turnover by Type" description="Voluntary vs involuntary departures (YTD)">
+            <TurnoverSplitChart
+              data={turnoverRows}
+              seriesA={{ key: "voluntary", label: "Voluntary", colorIndex: 2 }}
+              seriesB={{ key: "involuntary", label: "Involuntary", colorIndex: 6 }}
+              onSelect={
+                drilldownDims.includes("business_unit") && !filters.business_unit
+                  ? (label) => setFilter("business_unit", label)
+                  : undefined
+              }
+            />
           </ChartCard>
-        )}
-      </div>
+        </div>
+      )}
 
-      <div className="grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-6 lg:grid-cols-2">
         {perms.pipeline && data.hiring_pipeline && (
           <ChartCard title="Hiring Pipeline" description={`${data.hiring_pipeline.total_in_pipeline} candidates in flight`}>
             <HiringFunnelChart data={data.hiring_pipeline.stages} />
           </ChartCard>
         )}
-        <ChartCard title="Headcount by Grade" description="Grade band distribution">
-          <ComparisonBarChart data={data.by_grade.map((g) => ({ label: g.grade.split(" - ")[0], value: g.current }))} valueName="Headcount" />
-        </ChartCard>
         <ChartCard title="Workforce Composition" description="FTE vs EOR">
           <DonutChart data={data.by_category.map((c) => ({ label: c.category, value: c.current }))} />
         </ChartCard>
@@ -236,10 +245,14 @@ export function DashboardPage() {
         </div>
       </div>
 
-      {perms.forecast && data.hiring_forecast && (
-        <ChartCard title="Hiring Forecast" description="Quarterly planned hires and projected headcount">
-          <ForecastChart data={data.hiring_forecast} />
-        </ChartCard>
+      {/* Time-based views — forecast (responds to Period) + period comparison */}
+      {(perms.forecast || perms.health) && (
+        <div className="grid gap-6 lg:grid-cols-2">
+          {perms.forecast && data.hiring_forecast && (
+            <ForecastCard forecast={data.hiring_forecast} granularity={granularity} />
+          )}
+          {perms.health && <PeriodComparison snapshots={data.period_snapshots} />}
+        </div>
       )}
 
       {explain && (

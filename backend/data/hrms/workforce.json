@@ -621,6 +621,18 @@
   ],
   "hiring_forecast": [
     {
+      "quarter": "FY25 Q3",
+      "planned_hires": 40,
+      "projected_headcount": 1153,
+      "budget_normalized_cost": 43800000
+    },
+    {
+      "quarter": "FY25 Q4",
+      "planned_hires": 45,
+      "projected_headcount": 1182,
+      "budget_normalized_cost": 45600000
+    },
+    {
       "quarter": "FY26 Q1",
       "planned_hires": 58,
       "projected_headcount": 1213,

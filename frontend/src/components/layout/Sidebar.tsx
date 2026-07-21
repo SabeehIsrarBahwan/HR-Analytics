@@ -1,76 +1,21 @@
-import {
-  LayoutDashboard,
-  ShieldCheck,
-  Network,
-  Sparkles,
-  FileText,
-  FlaskConical,
-  FlaskRound,
-} from "lucide-react";
+import { LayoutDashboard, ShieldCheck, FlaskConical } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { SHOW_AI_PREVIEW } from "@/lib/featureFlags";
 
-export type PageKey =
-  | "dashboard"
-  | "audit"
-  | "architecture"
-  | "copilot"
-  | "policies";
+export type PageKey = "dashboard" | "audit";
 
 interface NavItem {
   key: PageKey;
   label: string;
   icon: typeof LayoutDashboard;
-  badge?: string;
 }
 
-// The four primary analytics experiences — the product.
-const PRIMARY: NavItem[] = [
+// A single, combined workforce-intelligence surface. The AI assistant lives in
+// a floating chat (not a nav tab); governance/audit is kept as it was called out
+// as useful.
+const NAV: NavItem[] = [
   { key: "dashboard", label: "Dashboard", icon: LayoutDashboard },
   { key: "audit", label: "Governance & Audit", icon: ShieldCheck },
-  { key: "architecture", label: "Architecture", icon: Network },
 ];
-
-// AI is an optional developer preview, not part of the primary flow.
-const PREVIEW: NavItem[] = [
-  { key: "copilot", label: "AI Assistant", icon: Sparkles, badge: "Preview" },
-  { key: "policies", label: "HR Policies", icon: FileText },
-];
-
-function NavButton({
-  item,
-  active,
-  onNavigate,
-  muted,
-}: {
-  item: NavItem;
-  active: PageKey;
-  onNavigate: (k: PageKey) => void;
-  muted?: boolean;
-}) {
-  const Icon = item.icon;
-  return (
-    <button
-      onClick={() => onNavigate(item.key)}
-      className={cn(
-        "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150",
-        active === item.key
-          ? "bg-accent text-accent-foreground"
-          : muted
-            ? "text-muted-foreground/70 hover:bg-muted hover:text-foreground"
-            : "text-muted-foreground hover:bg-muted hover:text-foreground",
-      )}
-    >
-      <Icon className="h-4 w-4" />
-      <span className="flex-1 text-left">{item.label}</span>
-      {item.badge && (
-        <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-semibold text-muted-foreground">
-          {item.badge}
-        </span>
-      )}
-    </button>
-  );
-}
 
 export function Sidebar({ active, onNavigate }: { active: PageKey; onNavigate: (key: PageKey) => void }) {
   return (
@@ -86,26 +31,26 @@ export function Sidebar({ active, onNavigate }: { active: PageKey; onNavigate: (
       </div>
 
       <nav className="flex-1 space-y-1 p-3">
-        {PRIMARY.map((item) => (
-          <NavButton key={item.key} item={item} active={active} onNavigate={onNavigate} />
+        {NAV.map(({ key, label, icon: Icon }) => (
+          <button
+            key={key}
+            onClick={() => onNavigate(key)}
+            className={cn(
+              "flex w-full items-center gap-3 rounded-md px-3 py-2 text-sm font-medium transition-colors duration-150",
+              active === key
+                ? "bg-accent text-accent-foreground"
+                : "text-muted-foreground hover:bg-muted hover:text-foreground",
+            )}
+          >
+            <Icon className="h-4 w-4" />
+            {label}
+          </button>
         ))}
-
-        {SHOW_AI_PREVIEW && (
-          <>
-            <div className="flex items-center gap-1.5 px-3 pb-1 pt-5 text-[11px] font-semibold uppercase tracking-wide text-muted-foreground/60">
-              <FlaskRound className="h-3 w-3" />
-              Developer Preview
-            </div>
-            {PREVIEW.map((item) => (
-              <NavButton key={item.key} item={item} active={active} onNavigate={onNavigate} muted />
-            ))}
-          </>
-        )}
       </nav>
 
       <div className="border-t p-4">
         <div className="rounded-md bg-muted px-3 py-2.5 text-xs text-muted-foreground">
-          Governed workforce analytics · AI on the roadmap
+          Governed workforce analytics · AI assistant in-app (preview)
         </div>
       </div>
     </aside>

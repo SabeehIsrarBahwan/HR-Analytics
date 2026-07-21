@@ -7,13 +7,13 @@ import {
   Cell,
   Legend,
   Line,
+  LineChart,
   Pie,
   PieChart,
   ResponsiveContainer,
   Tooltip,
   XAxis,
   YAxis,
-  ComposedChart,
 } from "recharts";
 import { useChartTheme } from "./chartTheme";
 
@@ -126,47 +126,57 @@ export function DonutChart({ data }: { data: { label: string; value: number }[] 
   );
 }
 
-function AttritionTooltip({ active, payload, label }: any) {
+function StackedTurnoverTooltip({ active, payload, label }: any) {
   if (!active || !payload?.length) return null;
-  const regr = payload.find((p: any) => p.dataKey === "regrettable")?.value ?? 0;
-  const nonReg = payload.find((p: any) => p.dataKey === "non_regrettable")?.value ?? 0;
-  const total = regr + nonReg;
-  const interp =
-    total === 0
-      ? "No exits recorded."
-      : regr >= nonReg
-        ? "Mostly regrettable — attention warranted; this is talent you meant to keep."
-        : "Mostly non-regrettable — healthier churn (performance/restructuring).";
+  const total = payload.reduce((s: number, p: any) => s + (p.value || 0), 0);
   return (
     <div className="max-w-[220px] rounded-lg border bg-card px-3 py-2 text-xs shadow-md">
       <div className="mb-1 font-semibold">{label}</div>
       <div className="space-y-0.5 text-muted-foreground">
-        <div>Regrettable: <span className="font-medium text-foreground">{regr}</span></div>
-        <div>Non-regrettable: <span className="font-medium text-foreground">{nonReg}</span></div>
+        {payload.map((p: any) => (
+          <div key={p.dataKey}>
+            {p.name}: <span className="font-medium text-foreground">{p.value}</span>
+          </div>
+        ))}
+        <div className="mt-1 border-t pt-1">
+          Total departures: <span className="font-medium text-foreground">{total}</span>
+        </div>
       </div>
-      <div className="mt-1.5 border-t pt-1.5 text-[11px] leading-snug text-muted-foreground">{interp}</div>
     </div>
   );
 }
 
-export function AttritionChart({
+interface TurnoverSeries {
+  key: string;
+  label: string;
+  colorIndex: number;
+}
+
+/** Reusable stacked turnover-by-business-unit chart (e.g. regrettable vs
+ * non-regrettable, or voluntary vs involuntary). */
+export function TurnoverSplitChart({
   data,
+  seriesA,
+  seriesB,
   onSelect,
 }: {
-  data: { business_unit: string; regrettable: number; non_regrettable: number }[];
+  data: Record<string, number | string>[];
+  seriesA: TurnoverSeries;
+  seriesB: TurnoverSeries;
   onSelect?: (label: string) => void;
 }) {
   const t = useChartTheme();
+  const click = onSelect ? (d: any) => onSelect(d.business_unit) : undefined;
   return (
     <ResponsiveContainer width="100%" height={280}>
       <BarChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke={t.grid} vertical={false} />
         <XAxis dataKey="business_unit" tick={{ fill: t.axis, fontSize: 10 }} tickLine={false} axisLine={false} interval={0} angle={-18} textAnchor="end" height={70} />
         <YAxis tick={{ fill: t.axis, fontSize: AXIS_FONT }} tickLine={false} axisLine={false} />
-        <Tooltip content={<AttritionTooltip />} cursor={{ fill: t.grid, opacity: 0.3 }} />
+        <Tooltip content={<StackedTurnoverTooltip />} cursor={{ fill: t.grid, opacity: 0.3 }} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
-        <Bar dataKey="regrettable" name="Regrettable" stackId="a" fill={t.series[4]} cursor={onSelect ? "pointer" : undefined} onClick={(d: any) => onSelect?.(d.business_unit)} />
-        <Bar dataKey="non_regrettable" name="Non-regrettable" stackId="a" fill={t.series[1]} radius={[4, 4, 0, 0]} cursor={onSelect ? "pointer" : undefined} onClick={(d: any) => onSelect?.(d.business_unit)} />
+        <Bar dataKey={seriesA.key} name={seriesA.label} stackId="a" fill={t.series[seriesA.colorIndex]} cursor={onSelect ? "pointer" : undefined} onClick={click} />
+        <Bar dataKey={seriesB.key} name={seriesB.label} stackId="a" fill={t.series[seriesB.colorIndex]} radius={[4, 4, 0, 0]} cursor={onSelect ? "pointer" : undefined} onClick={click} />
       </BarChart>
     </ResponsiveContainer>
   );
@@ -250,22 +260,27 @@ export function DistributionChart({
 export function ForecastChart({
   data,
 }: {
-  data: { quarter: string; planned_hires: number; projected_headcount: number }[];
+  data: { quarter: string; pre_hiring: number; post_hiring: number }[];
 }) {
   const t = useChartTheme();
   const tt = useTooltipStyle();
+  // Both series are headcount, so a single shared Y axis keeps the pre/post gap
+  // (i.e. the quarter's hires) readable.
+  const values = data.flatMap((d) => [d.pre_hiring, d.post_hiring]);
+  const min = Math.min(...values);
+  const max = Math.max(...values);
+  const pad = Math.max(10, Math.round((max - min) * 0.15));
   return (
     <ResponsiveContainer width="100%" height={280}>
-      <ComposedChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
+      <LineChart data={data} margin={{ top: 8, right: 12, left: -12, bottom: 0 }}>
         <CartesianGrid strokeDasharray="3 3" stroke={t.grid} vertical={false} />
         <XAxis dataKey="quarter" tick={{ fill: t.axis, fontSize: AXIS_FONT }} tickLine={false} axisLine={false} />
-        <YAxis yAxisId="left" tick={{ fill: t.axis, fontSize: AXIS_FONT }} tickLine={false} axisLine={false} />
-        <YAxis yAxisId="right" orientation="right" tick={{ fill: t.axis, fontSize: AXIS_FONT }} tickLine={false} axisLine={false} />
-        <Tooltip {...tt} cursor={{ fill: t.grid, opacity: 0.3 }} />
+        <YAxis domain={[min - pad, max + pad]} tick={{ fill: t.axis, fontSize: AXIS_FONT }} tickLine={false} axisLine={false} />
+        <Tooltip {...tt} cursor={{ stroke: t.grid }} />
         <Legend wrapperStyle={{ fontSize: 12 }} />
-        <Bar yAxisId="left" dataKey="planned_hires" name="Planned hires" fill={t.series[0]} radius={[4, 4, 0, 0]} />
-        <Line yAxisId="right" type="monotone" dataKey="projected_headcount" name="Projected headcount" stroke={t.series[2]} strokeWidth={2} dot={{ r: 3 }} />
-      </ComposedChart>
+        <Line type="monotone" dataKey="pre_hiring" name="Pre-hiring headcount" stroke={t.series[2]} strokeWidth={2} dot={{ r: 3 }} strokeDasharray="5 4" />
+        <Line type="monotone" dataKey="post_hiring" name="Post-hiring headcount" stroke={t.series[0]} strokeWidth={2} dot={{ r: 3 }} />
+      </LineChart>
     </ResponsiveContainer>
   );
 }

@@ -27,7 +27,7 @@ export function OpenVacanciesCard() {
     <Card>
       <CardHeader className="flex-row items-center justify-between space-y-0">
         <CardTitle className="flex items-center gap-2 text-base">
-          <BriefcaseBusiness className="h-4 w-4 text-primary" /> Open Vacancies
+          <BriefcaseBusiness className="h-4 w-4 text-primary" /> Open Positions
         </CardTitle>
         <Badge variant="secondary">
           {data.count} · {data.scope ? data.scope : "Organization"}
@@ -36,7 +36,7 @@ export function OpenVacanciesCard() {
       <CardContent>
         {data.notifications.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
-            No open vacancies in your area right now.
+            No open positions in your area right now.
           </p>
         ) : (
           <div className="space-y-3">

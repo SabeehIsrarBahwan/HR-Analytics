@@ -87,7 +87,7 @@ export function NotificationBell() {
       <button
         onClick={() => setOpen((o) => !o)}
         className="relative flex h-9 w-9 items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        aria-label="Vacancy alerts"
+        aria-label="Open position alerts"
       >
         <Bell className="h-4 w-4" />
         {unread > 0 && (
@@ -101,7 +101,7 @@ export function NotificationBell() {
         <div className="absolute right-0 z-50 mt-2 w-[22rem] animate-fade-in rounded-lg border bg-card shadow-xl">
           <div className="flex items-center justify-between border-b px-4 py-2.5">
             <div className="flex items-center gap-2">
-              <span className="text-sm font-semibold">Vacancy Alerts</span>
+              <span className="text-sm font-semibold">Open Position Alerts</span>
               {data?.eligible && unread > 0 && (
                 <span className="rounded-full bg-destructive/15 px-1.5 text-[10px] font-semibold text-destructive">
                   {unread} new
@@ -123,7 +123,7 @@ export function NotificationBell() {
               <IneligibleState />
             ) : notifications.length === 0 ? (
               <div className="px-4 py-8 text-center text-sm text-muted-foreground">
-                No open vacancies in your area right now.
+                No open positions in your area right now.
               </div>
             ) : (
               notifications.map((r) => {
@@ -142,7 +142,7 @@ export function NotificationBell() {
                         {!isRead && <span className="h-2 w-2 shrink-0 rounded-full bg-primary" aria-label="unread" />}
                         <BriefcaseBusiness className={cn("h-4 w-4 shrink-0", isRead ? "text-muted-foreground" : "text-primary")} />
                         <span className={cn("text-sm", isRead ? "font-medium text-muted-foreground" : "font-semibold")}>
-                          New vacancy: {r.title}
+                          New opening: {r.title}
                         </span>
                       </div>
                     </div>
@@ -195,7 +195,7 @@ function IneligibleState() {
     <div className="flex flex-col items-center px-6 py-8 text-center">
       <Lock className="mb-2 h-6 w-6 text-muted-foreground" />
       <p className="text-sm text-muted-foreground">
-        Vacancy alerts are sent to <span className="font-medium text-foreground">managers and senior roles</span>.
+        Open-position alerts are sent to <span className="font-medium text-foreground">managers and senior roles</span>.
       </p>
       <p className="mt-1 text-[11px] text-muted-foreground/70">
         Your role doesn't receive open-requisition notifications.

@@ -5,53 +5,55 @@
 @tailwind utilities;
 
 @layer base {
+  /* Brand palette (light) */
   :root {
-    --background: 210 20% 98%;
-    --foreground: 222 47% 11%;
-    --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --primary: 166 64% 26%;
+    --background: 205 30% 98%;
+    --foreground: 213 57% 23%;        /* Dark Navy #19375B */
+    --card: 0 0% 100%;                /* White */
+    --card-foreground: 213 57% 23%;
+    --primary: 209 81% 36%;           /* Primary Blue #115DA6 */
     --primary-foreground: 0 0% 100%;
-    --secondary: 210 16% 93%;
-    --secondary-foreground: 222 47% 11%;
-    --muted: 210 16% 95%;
-    --muted-foreground: 215 16% 47%;
-    --accent: 166 40% 92%;
-    --accent-foreground: 166 64% 20%;
-    --destructive: 0 72% 51%;
+    --secondary: 200 30% 94%;
+    --secondary-foreground: 213 57% 23%;
+    --muted: 205 30% 95%;
+    --muted-foreground: 210 12% 40%;  /* Dark Gray-ish #494A4A */
+    --accent: 194 52% 90%;            /* Light Blue #ABD6E3 tint */
+    --accent-foreground: 209 81% 26%;
+    --destructive: 0 75% 51%;         /* Red #DF2425 */
     --destructive-foreground: 0 0% 100%;
-    --success: 142 71% 35%;
+    --success: 169 38% 47%;           /* Teal Green #4BA696 */
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 42%;
+    --warning: 33 91% 53%;            /* Orange #F4901A */
     --warning-foreground: 0 0% 100%;
-    --border: 214 20% 89%;
-    --input: 214 20% 89%;
-    --ring: 166 64% 26%;
-    --radius: 0.65rem;
+    --border: 205 25% 88%;
+    --input: 205 25% 88%;
+    --ring: 209 81% 36%;
+    --radius: 0.5rem;
   }
 
+  /* Brand palette (dark) */
   .dark {
-    --background: 222 30% 8%;
-    --foreground: 210 20% 96%;
-    --card: 222 26% 11%;
-    --card-foreground: 210 20% 96%;
-    --primary: 166 54% 44%;
-    --primary-foreground: 222 47% 8%;
-    --secondary: 217 20% 18%;
-    --secondary-foreground: 210 20% 96%;
-    --muted: 217 20% 16%;
-    --muted-foreground: 215 16% 62%;
-    --accent: 166 40% 20%;
-    --accent-foreground: 166 54% 80%;
-    --destructive: 0 63% 50%;
+    --background: 213 40% 9%;
+    --foreground: 200 30% 94%;
+    --card: 213 34% 12%;
+    --card-foreground: 200 30% 94%;
+    --primary: 199 74% 55%;           /* brightened Primary Blue / Cyan blend */
+    --primary-foreground: 213 47% 8%;
+    --secondary: 213 22% 20%;
+    --secondary-foreground: 200 30% 94%;
+    --muted: 213 22% 17%;
+    --muted-foreground: 205 14% 64%;
+    --accent: 209 45% 24%;
+    --accent-foreground: 194 60% 82%;
+    --destructive: 0 68% 55%;
     --destructive-foreground: 0 0% 100%;
-    --success: 142 60% 45%;
+    --success: 169 42% 50%;
     --success-foreground: 0 0% 100%;
-    --warning: 38 92% 55%;
-    --warning-foreground: 222 47% 8%;
-    --border: 217 20% 20%;
-    --input: 217 20% 22%;
-    --ring: 166 54% 44%;
+    --warning: 33 90% 58%;
+    --warning-foreground: 213 47% 8%;
+    --border: 213 22% 22%;
+    --input: 213 22% 24%;
+    --ring: 199 74% 55%;
   }
 
   * {

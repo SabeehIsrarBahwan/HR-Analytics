@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
-import { ChevronRight, Filter, X, Home } from "lucide-react";
+import { ChevronRight, Filter, X, Home, CalendarClock } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { cn } from "@/lib/utils";
 import type { DashboardConfig, Filters } from "@/types";
 
 const DIM_LABELS_PLURAL: Record<string, string> = {
@@ -9,18 +10,25 @@ const DIM_LABELS_PLURAL: Record<string, string> = {
   team: "Teams",
 };
 
+type Granularity = "monthly" | "quarterly" | "yearly";
+const GRANULARITIES: Granularity[] = ["monthly", "quarterly", "yearly"];
+
 export function FilterBar({
   config,
   filters,
   onSet,
   onClear,
   leading,
+  granularity,
+  onGranularity,
 }: {
   config: DashboardConfig;
   filters: Filters;
   onSet: (dim: keyof Filters, value: string | undefined) => void;
   onClear: () => void;
   leading?: ReactNode;
+  granularity?: Granularity;
+  onGranularity?: (g: Granularity) => void;
 }) {
   const dims = config.drilldown_dims as (keyof Filters)[];
   const hasFilters = Object.values(filters).some(Boolean);
@@ -82,6 +90,29 @@ export function FilterBar({
           <Button variant="ghost" size="sm" onClick={onClear}>
             <X className="h-3.5 w-3.5" /> Clear
           </Button>
+        )}
+
+        {granularity && onGranularity && (
+          <>
+            <div className="mx-1 h-5 w-px bg-border" />
+            <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
+              <CalendarClock className="h-3.5 w-3.5" /> Period
+            </span>
+            <div className="flex rounded-md border p-0.5 text-xs">
+              {GRANULARITIES.map((g) => (
+                <button
+                  key={g}
+                  onClick={() => onGranularity(g)}
+                  className={cn(
+                    "rounded px-2 py-0.5 capitalize transition-colors",
+                    granularity === g ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:text-foreground",
+                  )}
+                >
+                  {g}
+                </button>
+              ))}
+            </div>
+          </>
         )}
       </div>
     </div>

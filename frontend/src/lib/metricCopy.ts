@@ -20,20 +20,20 @@ export const METRIC_COPY: Record<MetricKey, MetricCopy> = {
       "Headcount is the base every workforce cost and capacity plan is built on. Tracking it against the board-approved ceiling shows whether the organization is growing to plan or drifting from it.",
   },
   open_roles: {
-    label: "Open Roles",
-    short: "Requisitions currently open (backfill + new headcount) across the selection.",
+    label: "Open Positions",
+    short: "Open positions currently posted or planned (backfill + new headcount) across the selection.",
     whyItMatters:
       "Open roles represent unrealized capacity and recruiting load. A rising count can signal delivery risk; a falling count against stable demand signals a healthy, converting pipeline.",
   },
   vacancy_rate_pct: {
-    label: "Vacancy Rate",
+    label: "Open Position Rate",
     short: "Share of board-approved positions that are currently unfilled.",
     whyItMatters:
       "Vacancy rate normalizes open roles against approved size, so you can compare a large and a small unit fairly. Sustained high vacancy is an early warning of burnout and missed plan.",
   },
   annualized_attrition_pct: {
-    label: "Attrition",
-    short: "Annualized voluntary + involuntary exits as a % of headcount.",
+    label: "Turnover",
+    short: "Annualized voluntary + involuntary departures as a % of headcount.",
     whyItMatters:
       "Attrition drives replacement cost, lost institutional knowledge, and delivery disruption. Watching regrettable vs non-regrettable separates healthy churn from talent you meant to keep.",
   },
